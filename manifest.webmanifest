@@ -1,7 +1,7 @@
 {
  "name": "COPROpriétés",
  "short_name": "COPROpriétés",
- "description": "COPROpriétés — Taille, forme, coque, contenu, couleur : identifier les propriétés en coproscopie. Clé de détermination illustrée, fiches, outils de paillasse et quiz.",
+ "description": "COPROpriétés — taille, forme, coque, contenu, couleur : l’application pour identifier les propriétés des parasites en coproscopie. Clé de détermination illustrée, fiches, outils de paillasse et quiz.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
