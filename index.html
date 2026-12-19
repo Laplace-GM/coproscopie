@@ -581,6 +581,7 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
 .install-t span{color:var(--ink2)}
 .install-b{display:flex;gap:6px}.install-b .chip{margin:0}
 #share-install[hidden]{display:none}
+.tagline b{font-family:var(--ui);font-style:normal;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -608,7 +609,7 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
       <button id="see-res" class="cb-btn">Voir</button>
       <button id="reset" class="cb-btn ghost">Effacer</button>
     </div>
-    <p class="tagline">Taille, forme, coque, contenu, couleur : l'application pour identifier les propriétés des parasites en coproscopie</p>
+    <p class="tagline"><b>COPROpriétés</b> — taille, forme, coque, contenu, couleur&nbsp;: l'application pour identifier les propriétés des parasites en coproscopie</p>
     <p class="intro">Coche ce que tu observes. En cas de doute, ne coche rien : un critère laissé vide n'élimine personne. Le bouton <span class="qmark-inline">?</span> explique chaque critère avec un exemple.</p>
 
     <div class="facet" data-key="hote"><div class="fh"><h2>Hôte</h2></div><div class="chips" id="f-hote"></div></div>
@@ -3021,8 +3022,13 @@ stage.addEventListener("click", ev => { if(ev.target.id === "lb-stage" && LB.sca
 render();
 storInit().then(() => { mergeCustom(); render(); renderMes(); });
 if(location.hash.startsWith("#f-") && byId[location.hash.slice(3)]) openSheet(location.hash.slice(3));
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+/* service worker : à chaque ouverture on vérifie s'il existe une version plus récente ;
+   si oui, elle s'installe puis la page se recharge une fois d'elle-même */
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) (function(){
+  const avait = !!navigator.serviceWorker.controller; let fait = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if(!avait || fait) return; fait = true; location.reload(); });
+  return navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r => r.update());
+})().catch(() => {});
 
 /* ═══════════ partager l'application ═══════════ */
 (function(){

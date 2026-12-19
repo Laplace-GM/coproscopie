@@ -1,8 +1,8 @@
-const CACHE='copro-solo-v49';
+const CACHE='copro-solo-v51';
 const ASSETS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png'];
 self.addEventListener('install', ev => {
   ev.waitUntil(caches.open(CACHE).then(c =>
-    Promise.allSettled(ASSETS.map(u => c.add(u)))).then(() => self.skipWaiting()));
+    Promise.allSettled(ASSETS.map(u => c.add(new Request(u, {cache:'reload'}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', ev => {
   ev.waitUntil(caches.keys().then(ks =>
