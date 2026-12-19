@@ -1,13 +1,13 @@
 {
- "name": "Coproscopie — aide à l'identification",
- "short_name": "Coproscopie",
- "description": "Clé de détermination et fiches illustrées des éléments observés en coproscopie vétérinaire.",
+ "name": "COPROpriétés",
+ "short_name": "COPROpriétés",
+ "description": "COPROpriétés — Taille, forme, coque, contenu, couleur : identifier les propriétés en coproscopie. Clé de détermination illustrée, fiches, outils de paillasse et quiz.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait-primary",
- "background_color": "#f7f7f5",
- "theme_color": "#2E6F8E",
+ "background_color": "#F3F6F5",
+ "theme_color": "#1F5F74",
  "lang": "fr",
  "icons": [
   {
