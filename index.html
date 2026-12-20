@@ -1943,7 +1943,13 @@ function qzChoix(e, n, ok = () => true, rnd = Math.random, tous = false){
   const r = rangDe(e), nv = NV(), out = [], vus = new Set([cle(e, r).k]);
   const garde = x => x && x.id !== e.id && ok(x) && capR(x) >= r && (tous || !isHidden(x.id));
   const vis = F.filter(garde);
-  const add = x => { if(out.length >= n || !garde(x)) return; const c = cle(x, r); if(vus.has(c.k)) return; vus.add(c.k); out.push({...c, fiche:x}); };
+  const txtC = c => c.html.replace(/<[^>]+>/g, "").toLowerCase();
+  const vusTxt = [txtC(cle(e, r))];
+  /* pas deux propositions dont l'une contient le nom de l'autre (« Isospora » et « Cystoisospora (syn. Isospora) ») */
+  const chevauche = t => vusTxt.some(u => { const a1 = u.split(/[\s()]+/).filter(w => w.length > 4), b1 = t.split(/[\s()]+/).filter(w => w.length > 4);
+    return a1.some(w => b1.includes(w)) && (u.includes(t) || t.includes(u) || /syn\./.test(u + t)); });
+  const add = x => { if(out.length >= n || !garde(x)) return; const c = cle(x, r); if(vus.has(c.k)) return; const t = txtC(c); if(chevauche(t)) return;
+    vus.add(c.k); vusTxt.push(t); out.push({...c, fiche:x}); };
   const sh = a => shuffle(a, rnd);
   if(r === 0) sh(vis.slice()).forEach(add);
   else if(nv.r === 1){ sh(vis.filter(x => x.groupe !== e.groupe || !qzOverlap(x, e))).forEach(add); sh(vis.slice()).forEach(add); }
@@ -2373,7 +2379,8 @@ const QB = {};
 
 /* ═══ OÙ EST L'ERREUR ? — identification (Confirmé et Expert) ═══ */
 const ERR_CHAMPS = [
-  ["taille", e => e.L_min != null ? `${e.L_min}–${e.L_max}${e.l_min != null ? " × " + e.l_min + "–" + e.l_max : ""} µm` : null, "Taille"],
+  ["taille", e => { if(e.L_min == null) return null; const iv = (m, M) => m === M ? `${m}` : `${m}–${M}`;
+    return `${iv(e.L_min, e.L_max)}${e.l_min != null ? " × " + iv(e.l_min, e.l_max) : ""} µm`; }, "Taille"],
   ["forme", e => e.forme, "Forme"], ["coque", e => e.coque, "Coque"], ["contenu", e => e.contenu, "Contenu"], ["couleur", e => e.couleur, "Couleur"]];
 QB.erreurid = vis => {
   if(NV().r < 2) return null;
@@ -2382,10 +2389,21 @@ QB.erreurid = vis => {
   const e = qzTirer(pool);
   const champs = shuffle(ERR_CHAMPS.filter(c => c[1](e))).slice(0, 4), cible = pick(champs);
   const norm = t => String(t || "").toLowerCase().trim();
-  const proches = shuffle(F.filter(x => x.id !== e.id && x.groupe !== "pseudoparasite" && cible[1](x)));
-  const differe = x => cible[0] === "taille" ? !qzOverlap(x, e)
-    : x.groupe !== e.groupe && norm(cible[1](x)) !== norm(cible[1](e)) && !norm(cible[1](x)).includes(norm(cible[1](e)).slice(0, 14)) && !norm(cible[1](e)).includes(norm(cible[1](x)).slice(0, 14));
-  const autre = proches.filter(x => x.groupe === e.groupe).concat(proches).find(differe);
+  /* l'affirmation fausse vient d'un élément proche (confusion connue, même type, même groupe) : elle doit être plausible */
+  const mots = t => new Set(norm(t).split(/[^a-zà-ÿ0-9]+/).filter(w => w.length > 3));
+  const recouvre = (u, v) => { const A = mots(u), B = mots(v); if(!A.size || !B.size) return 0; let n = 0; A.forEach(w => { if(B.has(w)) n++; }); return n / Math.min(A.size, B.size); };
+  const GENRES = [...new Set(F.map(genreDe))].filter(g => g.length > 3 && g !== genreDe(e));
+  const propre = x => !GENRES.some(g => g !== genreDe(x) && String(cible[1](x)).includes(g));
+  const catE = x => x.groupe === "larve" || /^larve/i.test(x.element || "") ? "larve" : x.groupe === "protozoaire" ? "proto" : "oeuf";
+  const ok = x => x.id !== e.id && x.groupe !== "pseudoparasite" && catE(x) === catE(e) && cible[1](x) && propre(x);
+  const differe = x => cible[0] === "taille" ? !qzOverlap(x, e) && Math.max(x.L_max, e.L_max) / Math.min(x.L_min, e.L_min) < 3.5
+    : norm(cible[1](x)) !== norm(cible[1](e)) && recouvre(cible[1](x), cible[1](e)) < 0.34;
+  const conf = e.confusions.map(c => byId[c.avec]).filter(Boolean);
+  const vagues = [conf, F.filter(x => x.type_morpho && x.type_morpho === e.type_morpho), F.filter(x => x.groupe === e.groupe)];
+  let autre = null;
+  for(const L of vagues){ const c = shuffle(L.filter(x => ok(x) && differe(x)));
+    if(cible[0] === "taille") c.sort((u, v) => Math.abs((u.L_min + u.L_max) - (e.L_min + e.L_max)) - Math.abs((v.L_min + v.L_max) - (e.L_min + e.L_max)));
+    if(c.length){ autre = c[0]; break; } }
   if(!autre) return null;
   const txt = c => esc(masque(masque(c === cible ? c[1](autre) : c[1](e), e), autre));
   return {e, q:`${nomHtml(e)} : quelle affirmation est fausse ?`, kind:"texte", fiches:[e, autre],
@@ -3251,7 +3269,8 @@ QB.depart = vis => {
   const ids = new Set(qzVisibles(true).map(e => e.id)), paires = [];
   const rr = (a, b) => Math.min(NV().r, capR(a), capR(b));
   vis.forEach(a => a.confusions.forEach(c => { const b = byId[c.avec];
-    if(c.lien && c.critere && b && ids.has(b.id) && cle(a, rr(a, b)).k !== cle(b, rr(a, b)).k) paires.push([a, b, c.critere]); }));
+    if(c.lien && c.critere && c.critere.length >= 30 && !/^même critère|indiscernable|aucun critère|aucune distinction/i.test(c.critere)
+      && b && ids.has(b.id) && cle(a, rr(a, b)).k !== cle(b, rr(a, b)).k) paires.push([a, b, c.critere]); }));
   if(!paires.length) return null;
   let cand = paires.filter(p => !QZ.recent.includes(p[0].id)); if(!cand.length) cand = paires;
   const [a, b, crit] = pick(cand), r = rr(a, b);
@@ -3259,12 +3278,47 @@ QB.depart = vis => {
   /* fausses pistes : critères d'autres paires, sans nom de parasite qui trahirait la réponse */
   const GENRES = [...new Set(F.map(genreDe))].filter(g => g.length > 3);
   const neutre = t => !/\b[A-Z]\.\s?[a-z]/.test(t) && !GENRES.some(g => t.includes(g));
-  const autres = [], cands = x => x.confusions.filter(c => c.critere && c.critere !== crit && c.avec !== a.id && c.avec !== b.id && x.id !== a.id && x.id !== b.id).map(c => c.critere);
-  [F.filter(x => GRAND[x.groupe] === GRAND[a.groupe]), F].forEach(L => shuffle(L.flatMap(cands)).filter(neutre)
-    .forEach(t => { if(autres.length < nlChoix() - 1 && !autres.includes(t)) autres.push(t); }));
+  /* fausses pistes crédibles : critères d'autres paires du même type d'élément (œuf, larve, kyste ou ookyste), jamais vagues,
+     et sans parler d'artéfacts quand la paire n'en contient pas */
+  const catEl = x => x.groupe === "pseudoparasite" ? "pseudo" : x.groupe === "larve" || /^larve/i.test(x.element || "") ? "larve" : x.groupe === "protozoaire" ? "proto" : "oeuf";
+  const ca = catEl(a), cb = catEl(b), pseudo = ca === "pseudo" || cb === "pseudo";
+  const vague = t => t.length < 30 || /^(même critère|hôte seul|indiscernable|également|taille très proche)/i.test(t.trim())
+    || /indiscernable|aucun critère|aucune distinction|identique|très proche|l'hôte (tranche|oriente|nomme|distingue)|seul l'hôte|contexte/i.test(t);
+  const horsSujet = t => (!pseudo && /bulle|amidon|levure|pollen|gouttelette|cristal|végéta|trichome|acarien|spore/i.test(t))
+    || ((ca === "oeuf" || cb === "oeuf") && ca !== "larve" && cb !== "larve" && /\blarve|queue|épine caudale|œsophage|cavité buccale/i.test(t))
+    || (ca === "larve" && cb === "larve" && /coque|opercul|bouchon|morula|blastomère|sporocyste/i.test(t))
+    || (ca === "proto" && cb === "proto" && /coque|opercul|bouchon|morula|blastomère|\blarve/i.test(t));
+  const paireOk = (x, c) => { const y = byId[c.avec]; return y && catEl(x) === ca && (catEl(y) === ca || catEl(y) === cb); };
+  const autres = [], cands = (x, strict) => x.confusions.filter(c => c.critere && c.critere !== crit && c.avec !== a.id && c.avec !== b.id && x.id !== a.id && x.id !== b.id
+    && (!strict || paireOk(x, c))).map(c => c.critere);
+  const ajoute = L => L.filter(t => neutre(t) && !vague(t) && !horsSujet(t)).forEach(t => { if(autres.length < nlChoix() - 1 && !autres.includes(t)) autres.push(t); });
+  ajoute(shuffle(F.filter(x => x.type_morpho && (x.type_morpho === a.type_morpho || x.type_morpho === b.type_morpho)).flatMap(x => cands(x, true))));
+  ajoute(shuffle(F.filter(x => x.groupe === a.groupe || x.groupe === b.groupe).flatMap(x => cands(x, true))));
+  ajoute(shuffle(F.flatMap(x => cands(x, true))));
+  /* les meilleures fausses pistes : le bon critère avec les deux parasites inversés, et une fausse comparaison de taille */
+  const jetons = x => { const m = x.nom.split(/[\s(]/).filter(Boolean), G = m[0], sp = (m[1] || "").replace(/[^a-zà-ÿ]/gi, "");
+    const L = [x.nom.split(" (")[0]]; if(sp && sp.length > 2 && !/^spp?$/.test(sp)) L.push(`${G} ${sp}`, `${G[0]}. ${sp}`); if(G.length > 3) L.push(G);
+    return [...new Set(L)].sort((u, v) => v.length - u.length); };
+  const ja = jetons(a), jb = jetons(b), memeGenre = genreDe(a) === genreDe(b);
+  const marquer = (t, J, tag) => J.filter(j => !(memeGenre && j === genreDe(a))).reduce((s, j) => s.replace(new RegExp(j.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), tag), t);
+  const pistes = []; let critAff = crit;
+  { const m = marquer(marquer(crit, ja, "\u0001"), jb, "\u0002");
+    if(/\u0001|\u0002/.test(m)){
+      const disp = x => cle(x, r).html.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'");
+      const inv = m.replace(/\u0001/g, "\u0003").replace(/\u0002/g, disp(a)).replace(/\u0003/g, disp(b));
+      critAff = m.replace(/\u0001/g, disp(a)).replace(/\u0002/g, disp(b));
+      if(inv !== critAff) pistes.push(inv);
+    } }
+  if(a.L_max != null && b.L_max != null && a.L_max / a.L_min < 2 && b.L_max / b.L_min < 2 && Math.random() < 0.5){
+    const ma = (a.L_min + a.L_max) / 2, mb = (b.L_min + b.L_max) / 2, [gd, pt] = ma >= mb ? [b, a] : [a, b];
+    const nm = x => cle(x, r).html.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'");
+    if(Math.abs(ma - mb) / Math.min(ma, mb) > 0.15) pistes.push(`${nm(gd)} (${gd.L_min}–${gd.L_max} µm) est nettement plus grand que ${nm(pt)} (${pt.L_min}–${pt.L_max} µm).`);
+  }
+  const fausses = [...pistes.filter(t => t !== crit && t !== critAff), ...autres].filter((t, i, L) => L.indexOf(t) === i).slice(0, nlChoix() - 1);
+  autres.length = 0; autres.push(...fausses);
   if(autres.length < 2) return null;
   return {e:a, q:`Qu'est-ce qui départage ${cle(a, r).html} et ${cle(b, r).html} ?`,
-    opts:shuffle([{html:esc(crit), ok:true, fiche:a}, ...autres.map(t => ({html:esc(t), ok:false, fiche:a}))]), kind:"texte",
+    opts:shuffle([{html:esc(critAff), ok:true, fiche:a}, ...autres.map(t => ({html:esc(t), ok:false, fiche:a}))]), kind:"texte",
     why:() => `${cle(a, r).html} ou ${cle(b, r).html} : ${esc(crit)}`, fiches:[a, b]};
 };
 
@@ -3394,10 +3448,10 @@ function ordreInit(Q){
 
 /* ═══ GESTES DU LABO : quelle solution, quel réglage ? (repris des protocoles du labo) ═══ */
 const REGLAGES = [
-  ["Flottation chez un cheval ou un ruminant : quelle solution dense ?", "NaCl saturé", ["MgSO₄ saturé", "ZnSO₄ saturé", "Eau distillée"], "NaCl pour ruminants et chevaux, MgSO₄ pour carnivores, oiseaux et reptiles, ZnSO₄ pour les recherches particulières (douves)."],
-  ["Flottation chez un chien ou un chat : quelle solution dense ?", "MgSO₄ saturé", ["NaCl saturé", "ZnSO₄ saturé", "Formol à 10 %"], "NaCl pour ruminants et chevaux, MgSO₄ pour carnivores, oiseaux et reptiles, ZnSO₄ pour les recherches particulières (douves)."],
-  ["Flottation chez un oiseau ou un reptile : quelle solution dense ?", "MgSO₄ saturé", ["NaCl saturé", "ZnSO₄ saturé", "Formol à 10 %"], "NaCl pour ruminants et chevaux, MgSO₄ pour carnivores, oiseaux et reptiles, ZnSO₄ pour les recherches particulières (douves)."],
-  ["Recherche particulière d'œufs de douve par flottation : quelle solution ?", "ZnSO₄ saturé", ["NaCl saturé", "MgSO₄ saturé", "Eau déminéralisée"], "ZnSO₄, la plus dense, sert aux recherches particulières comme les douves."],
+  ["Flottation chez un cheval ou un ruminant : quelle solution dense ?", "NaCl saturé", ["MgSO₄ saturé", "ZnSO₄ saturé", "NaCl à 0,9 % (sérum physiologique)"], "NaCl pour ruminants et chevaux, MgSO₄ pour carnivores, oiseaux et reptiles, ZnSO₄ pour les recherches particulières (douves)."],
+  ["Flottation chez un chien ou un chat : quelle solution dense ?", "MgSO₄ saturé", ["NaCl saturé", "ZnSO₄ saturé", "NaCl à 0,9 % (sérum physiologique)"], "NaCl pour ruminants et chevaux, MgSO₄ pour carnivores, oiseaux et reptiles, ZnSO₄ pour les recherches particulières (douves)."],
+  ["Flottation chez un oiseau ou un reptile : quelle solution dense ?", "MgSO₄ saturé", ["NaCl saturé", "ZnSO₄ saturé", "NaCl à 0,9 % (sérum physiologique)"], "NaCl pour ruminants et chevaux, MgSO₄ pour carnivores, oiseaux et reptiles, ZnSO₄ pour les recherches particulières (douves)."],
+  ["Recherche particulière d'œufs de douve par flottation : quelle solution ?", "ZnSO₄ saturé", ["NaCl saturé", "MgSO₄ saturé", "NaCl à 0,9 % (sérum physiologique)"], "ZnSO₄, la plus dense, sert aux recherches particulières comme les douves."],
   ["McMaster : quelle prise d'essai ?", "5 g de fèces, complétés à 75 mL", ["1 g dans 10 mL", "5 g complétés à 50 mL", "10 g complétés à 75 mL"], "Peser 5 g de fèces, puis compléter à 75 mL avec la solution dense."],
   ["McMaster : combien de temps attendre avant la lecture ?", "10 minutes", ["1 minute", "20 minutes", "1 heure"], "Remplir rapidement les 2 chambres, puis attendre 10 minutes avant la lecture au microscope."],
   ["Flottation totale : combien de temps laisser la lamelle sur le tube ?", "Au moins 20 minutes", ["5 minutes", "10 minutes", "18 à 24 heures"], "Ménisque bombant, lamelle, puis au moins 20 minutes avant de la transférer sur une lame."],
@@ -3411,7 +3465,7 @@ const REGLAGES = [
   ["Baermann : combien de temps attendre ?", "18 à 24 heures", ["10 minutes", "1 heure", "3 jours"], "Recouvrir d'aluminium, noter l'heure d'installation et attendre 18 à 24 heures."],
   ["Baermann : quelle quantité de fèces sur la gaze ?", "5 à 20 g", ["0,5 g", "1 g", "50 à 100 g"], "Déposer 5 à 20 g de fèces sur la gaze et les envelopper."],
   ["Baermann : avec quelle eau remplit-on l'entonnoir ?", "Eau déminéralisée", ["Solution saturée de NaCl", "Formol à 10 %", "Solution de MgSO₄"], "Remplir l'entonnoir d'eau déminéralisée jusqu'au niveau du support."],
-  ["Baermann : comment fait-on la première lecture ?", "À la loupe binoculaire (×3), boîte sur un couvercle quadrillé", ["Directement au ×100 à immersion", "À l'œil nu, sans grossissement", "Au microscope à fluorescence"], "Boîte de Pétri sur un couvercle quadrillé, loupe binoculaire ×3, puis microscope pour identifier."],
+  ["Baermann : comment fait-on la première lecture ?", "À la loupe binoculaire (×3), boîte sur un couvercle quadrillé", ["Au microscope au ×40, goutte par goutte", "À l'œil nu, en regardant le fond du tube", "Au microscope au ×100 à immersion"], "Boîte de Pétri sur un couvercle quadrillé, loupe binoculaire ×3, puis microscope pour identifier."],
   ["Test de Knott : quel prélèvement ?", "1 mL de sang sur EDTA", ["5 g de fèces", "Du sérum", "Un scotch-test périnéal"], "Prélever 1 mL de sang dans un tube EDTA."],
   ["Test de Knott : que mélange-t-on au sang ?", "9 mL de formol à 2 %", ["10 mL de formol à 10 %", "9 mL d'eau distillée", "4 mL d'éther"], "Ajouter 9 mL de formol à 2 %, bien mélanger, centrifuger 10 minutes à 500 g."],
   ["Angio Detect® : quand lire la cassette ?", "Exactement 15 minutes après le dépôt", ["Au bout de 5 minutes", "Après 1 heure", "Le lendemain"], "Lire exactement 15 minutes après le dépôt de l'échantillon, ni avant, ni après."],
@@ -3421,21 +3475,20 @@ const REGLAGES = [
   ["Solution saturée de MgSO₄ : quelle densité minimale ?", "1,29", ["1,10", "1,20", "1,45"], "Densités minimales : NaCl 1,20 · MgSO₄ 1,29 · ZnSO₄ 1,45."],
   ["Solution saturée de ZnSO₄ : quelle densité minimale ?", "1,45", ["1,20", "1,29", "1,60"], "Densités minimales : NaCl 1,20 · MgSO₄ 1,29 · ZnSO₄ 1,45."],
   ["Solution saturée de NaCl : combien de sel pour 2,5 L d'eau ?", "Environ 900 g", ["Environ 90 g", "Environ 300 g", "Environ 2 kg"], "Dans 2,5 L d'eau, dissoudre environ 900 g de sel fin en chauffant à 60–80 °C."],
-  ["Comment savoir qu'une solution de flottation est bien saturée ?", "Un dépôt de cristaux au fond après refroidissement", ["Elle devient trouble", "Elle mousse à l'agitation", "Elle change de couleur"], "Un fond de cristaux, après une nuit de refroidissement, garantit la saturation."]
-,
+  ["Comment savoir qu'une solution de flottation est bien saturée ?", "Un dépôt de cristaux au fond après refroidissement", ["Elle reste limpide après agitation", "Elle prend une teinte légèrement jaune", "Tout le sel s'est dissous à chaud"], "Un fond de cristaux, après une nuit de refroidissement, garantit la saturation."],
   ["Flottation simple sur paillasse : combien de temps laisser la lamelle ?", "10 à 20 minutes", ["30 secondes", "2 heures", "Une nuit"], "Laisser reposer 10 à 20 minutes ; trop longtemps, le sel cristallise et les œufs se déforment (Beugnet et al. 2025 ; Zajac et al.).", 1],
   ["McMaster selon Beugnet et al. (2025) : quelle prise d'essai ?", "3 g de fèces complétés à 45 mL", ["5 g complétés à 75 mL", "1 g dans 10 mL", "10 g complétés à 100 mL"], "3 g de fèces portés à 45 mL de solution dense (dilution 1:15), facteur ×50 pour les deux grilles (Beugnet et al. 2025). Le labo utilise 5 g dans 75 mL, même facteur.", 3],
   ["McMaster selon l'OMS : 2 g dans 28 mL, lecture d'une seule chambre. Quel facteur ?", "× 100", ["× 50", "× 15", "× 10"], "Une chambre : ×100 ; les deux chambres : ×50 (OMS, Planches 2021).", 3],
-  ["Conservation des selles en attendant l'analyse ?", "Au réfrigérateur (4 °C), 1 à 3 jours, jamais congelées", ["Au congélateur", "À température ambiante, au soleil", "Dans de l'eau tiède"], "La congélation déforme les œufs ; au réfrigérateur, on ralentit le développement et l'éclosion (Zajac et al. ; Beugnet et al. 2025).", 1],
-  ["Dans quel délai examiner des selles pour y voir des trophozoïtes de Giardia ou de trichomonas ?", "Dans les 30 minutes après l'émission", ["Dans les 3 jours", "Après une nuit au réfrigérateur", "Peu importe"], "Les trophozoïtes meurent vite hors de l'hôte : examen dans les 30 minutes (Zajac et al.).", 2],
+  ["Conservation des selles en attendant l'analyse ?", "Au réfrigérateur (4 °C), 1 à 3 jours, jamais congelées", ["Au congélateur (−20 °C) jusqu'à l'analyse", "À température ambiante, pot fermé, 1 à 3 jours", "Au réfrigérateur, jusqu'à 2 semaines"], "La congélation déforme les œufs ; au réfrigérateur, on ralentit le développement et l'éclosion (Zajac et al. ; Beugnet et al. 2025).", 1],
+  ["Dans quel délai examiner des selles pour y voir des trophozoïtes de Giardia ou de trichomonas ?", "Dans les 30 minutes après l'émission", ["Dans les 3 heures", "Dans les 24 heures, au réfrigérateur", "Dans les 3 jours"], "Les trophozoïtes meurent vite hors de l'hôte : examen dans les 30 minutes (Zajac et al.).", 2],
   ["Fixer des selles au formol : dans quelle proportion ?", "1 volume de fèces pour 3 volumes de fixateur", ["1 pour 1", "1 pour 10", "10 pour 1"], "Mélanger 1 part de fèces et 3 parts de formol à 5 ou 10 % (ou de SAF) et homogénéiser aussitôt (Beugnet et al. 2025).", 3],
   ["Quelle densité ont la plupart des œufs d'ascarides du chien et du chat ?", "Entre 1,05 et 1,24", ["Moins de 1,00", "Entre 1,30 et 1,50", "Plus de 1,60"], "La solution de flottation doit être plus dense que les œufs (Beugnet et al. 2025).", 3],
   ["Examen direct : avec quel liquide garder les trophozoïtes vivants ?", "Du sérum physiologique", ["De l'eau distillée", "Du formol à 10 %", "Du lugol"], "L'eau détruit les trophozoïtes ; le lugol les tue. On regarde d'abord sans colorant (Zajac et al.).", 2],
-  ["Frottis direct : quelle épaisseur viser ?", "Assez fin pour lire un texte imprimé au travers", ["Le plus épais possible", "Une couche opaque", "Peu importe"], "Trop épais, on ne voit plus bouger les petits protozoaires (Zajac et al. ; OMS).", 1],
-  ["Test de Knott : pourquoi du formol à 2 % et pas à 10 % ?", "Le 2 % lyse les hématies et fixe les microfilaires", ["Le 10 % est trop cher", "Le 2 % colore les microfilaires", "Le 10 % tue les microfilaires trop lentement"], "À 10 %, les hématies seraient fixées au lieu d'être lysées et le culot deviendrait illisible (Zajac et al.).", 3],
+  ["Frottis direct : quelle épaisseur viser ?", "Assez fin pour lire un texte imprimé au travers", ["Assez épais pour couvrir toute la lame", "Assez épais pour être opaque à la lumière", "Une simple trace, presque invisible"], "Trop épais, on ne voit plus bouger les petits protozoaires (Zajac et al. ; OMS).", 1],
+  ["Test de Knott : pourquoi du formol à 2 % et pas à 10 % ?", "Le 2 % lyse les hématies et fixe les microfilaires", ["Le 2 % colore les microfilaires et les rend plus visibles", "Le 10 % détruirait les microfilaires", "Le 2 % garde les hématies intactes pour le fond"], "À 10 %, les hématies seraient fixées au lieu d'être lysées et le culot deviendrait illisible (Zajac et al.).", 3],
   ["Lecture d'une flottation : avec quel objectif balayer la lamelle ?", "Le ×10", ["Le ×4", "Le ×40", "Le ×100 à immersion"], "×10 pour balayer, ×40 pour les détails et les petits protozoaires (Zajac et al. ; OMS).", 1],
   ["Mesurer un élément au micromètre oculaire : comment calculer sa taille ?", "Graduations couvertes × facteur de l'objectif", ["Graduations ÷ grossissement de l'oculaire", "Grossissement total × 10", "Graduations × 100"], "Chaque objectif a son facteur en µm par graduation, par exemple 12 × 2,5 µm = 30 µm.", 2],
-  ["Pourquoi chaque objectif a-t-il son propre facteur de micromètre ?", "Le réticule ne change pas, mais l'image grossit avec l'objectif", ["Les objectifs n'ont pas la même couleur", "Le facteur dépend de la lamelle", "Ce n'est pas vrai : un seul facteur suffit"], "Une graduation couvre moins de µm au ×40 qu'au ×10 : il faut un facteur par objectif et par microscope.", 2]
+  ["Pourquoi chaque objectif a-t-il son propre facteur de micromètre ?", "Le réticule ne change pas, mais l'image grossit avec l'objectif", ["Le facteur dépend de l'oculaire, pas de l'objectif", "Chaque objectif impose une lamelle différente", "Le facteur ne change qu'au ×100 à immersion"], "Une graduation couvre moins de µm au ×40 qu'au ×10 : il faut un facteur par objectif et par microscope.", 2]
 ];
 const REG_DIFF = [1,1,1,3,1,2,2,1,1,2,2,2,1,1,1,2,1,2,2,3,3,3,3,2,3,3,3,3];
 QB.reglage = () => {
@@ -3495,7 +3548,10 @@ QB.materiel = () => {
   const norm = t => t.toLowerCase().replace(/\s*\(.*?\)\s*/g, " ").trim();
   for(let essai = 0; essai < 20; essai++){
     const A = pick(P), dedans = new Set(A.l.map(norm));
-    const hors = shuffle(P.filter(x => x !== A).flatMap(x => x.l)).filter(t => !dedans.has(norm(t)) && ![...dedans].some(d => d.includes(norm(t).split(" ")[0])));
+    const motsM = t => norm(t).split(/[^a-zà-ÿ]+/).filter(w => w.length > 3);
+    const motsDedans = new Set([...dedans].flatMap(motsM));
+    const hors = shuffle(P.filter(x => x !== A).flatMap(x => x.l)).filter(t => !dedans.has(norm(t)) && ![...dedans].some(d => d.includes(norm(t).split(" ")[0]))
+      && !motsM(t).some(w => motsDedans.has(w)));
     if(!hors.length) continue;
     const x = hors[0], bons = shuffle(A.l.slice()).slice(0, nlChoix() - 1);
     return {e:null, kind:"texte", q:`Lequel ne fait pas partie du matériel : ${esc(A.p.titre)} ?`,
@@ -3520,36 +3576,34 @@ QB.etape = () => {
 
 /* ═══ LABO : erreur de manip ═══ */
 const ERREURS = [
-  ["Tu lis la cellule de McMaster dès qu'elle est remplie, sans attendre.", "Les œufs n'ont pas eu le temps de remonter sous la grille : le comptage est sous-estimé.", ["Les œufs éclosent et deviennent des larves.", "La solution cristallise dans la cellule.", "Rien : l'attente ne sert qu'au confort de lecture."], "Attendre 10 minutes avant la lecture."],
-  ["Des bulles restent dans la chambre de McMaster.", "Elles cachent une partie du volume lu : le comptage est faussé, il faut remplir à nouveau.", ["Les bulles concentrent les œufs : le résultat est surestimé mais utilisable.", "Les bulles détruisent les œufs fragiles.", "Aucune conséquence si on lit vite."], "Remplir rapidement les 2 chambres, en évitant les bulles."],
-  ["Pour un cheval, tu fais la flottation avec de l'eau au lieu d'une solution dense.", "Les œufs coulent au lieu de flotter : faux négatif.", ["Les œufs flottent mieux, le résultat est surestimé.", "Les œufs gonflent et deviennent méconnaissables.", "Aucune conséquence pour les strongles."], "Il faut une solution dense : NaCl saturé pour les chevaux et les ruminants."],
-  ["Baermann : la gaze dépasse et trempe hors de l'entonnoir.", "Elle fait mèche : l'eau s'écoule, le niveau baisse et les larves ne descendent plus.", ["Les larves s'échappent par la gaze et contaminent la paillasse.", "La gaze filtre mieux, le résultat est plus propre.", "Aucune conséquence si on couvre d'aluminium."], "Envelopper les fèces dans la gaze pour éviter qu'elle fasse mèche."],
-  ["Baermann : des bulles d'air restent dans le tuyau.", "Les larves ne descendent pas jusqu'au clamp : risque de faux négatif.", ["Les larves meurent asphyxiées.", "L'eau devient trouble et illisible.", "Aucune, l'air remonte tout seul."], "Chasser les bulles d'air en appuyant sur le tuyau avant de déposer les fèces."],
-  ["Baermann : tu lis le liquide au bout de 2 heures.", "Les larves n'ont pas encore migré : faux négatif probable.", ["Les larves sont encore vivantes donc plus faciles à voir : c'est mieux.", "Les larves se sont déjà décomposées.", "Aucune différence avec 24 heures."], "Attendre 18 à 24 heures."],
-  ["Sédimentation : tu agites le tube d'éther hors de la hotte chimique.", "Tu respires les vapeurs d'éther, très inflammables : c'est une faute de sécurité.", ["La sédimentation est moins efficace mais sans danger.", "L'éther gèle le tube.", "Aucune conséquence, l'éther n'est pas volatil."], "Ajouter l'éther et agiter sous hotte chimique."],
-  ["Sédimentation : après la centrifugation, tu gardes le surnageant et tu jettes le culot.", "Les œufs étaient dans le culot : tu les as jetés.", ["Le surnageant contient les kystes, c'est correct.", "Les œufs se répartissent dans toutes les phases, peu importe.", "Le culot ne contient que des débris."], "Rejeter le surnageant (éther, débris, formol) et ne garder que le culot."],
-  ["Flottation totale : tu ne remplis pas le tube jusqu'au ménisque bombant.", "La lamelle ne touche pas le liquide : les œufs remontés ne s'y collent pas.", ["Le tube déborde dans la centrifugeuse.", "Les œufs coulent au fond.", "Aucune conséquence."], "Remplir jusqu'à former un ménisque bombant avant de poser la lamelle."],
-  ["Tu prépares la solution de NaCl sans contrôler sa densité.", "Si elle est sous 1,20, les œufs flottent mal : risque de faux négatifs.", ["Une solution trop diluée concentre mieux les œufs.", "La densité n'a d'importance que pour le ZnSO₄.", "Aucune conséquence pour la McMaster."], "Vérifier que la densité atteint au moins 1,20."],
-  ["Tu lis la cassette Angio Detect® au bout de 30 minutes.", "Lecture hors délai : le résultat n'est plus fiable.", ["Le résultat est plus net, c'est mieux.", "Le test devient automatiquement négatif.", "Aucune conséquence après 15 minutes."], "Lire exactement 15 minutes après le dépôt, ni avant, ni après."],
-  ["IFD : la lame sèche pendant que tu aspires le surplus de marquage.", "Le fond devient fluorescent et la lecture douteuse.", ["Le marquage est mieux fixé.", "Les kystes deviennent plus gros.", "Aucune conséquence."], "Aspirer le surplus sans laisser la lame sécher."],
-  ["IFD : tu laisses la lame montée à la lumière avant de la lire.", "La fluorescence s'éteint : risque de faux négatif.", ["La fluorescence augmente.", "Les kystes se colorent en bleu.", "Aucune conséquence."], "Tenir la lame à l'abri de la lumière."],
-  ["Test de Knott : tu oublies la centrifugation.", "Les microfilaires restent diluées dans 10 mL : tu risques de passer à côté.", ["Les microfilaires éclatent.", "Le formol suffit à concentrer.", "Aucune conséquence."], "Centrifuger 10 minutes à 500 g et examiner le culot."]
-,
-  ["Tu congèles le prélèvement pour l'analyser plus tard.", "La congélation déforme les œufs : il fallait le garder au réfrigérateur.", ["Les œufs se conservent mieux et deviennent plus visibles.", "Les œufs éclosent dès la décongélation.", "Aucune conséquence."], "Réfrigérateur, 1 à 3 jours, jamais de congélation (Zajac et al. ; Beugnet et al. 2025)."],
-  ["Tu fais l'état frais avec de l'eau au lieu de sérum physiologique.", "L'eau détruit les trophozoïtes : tu ne les verras plus bouger.", ["Les trophozoïtes bougent plus vite.", "Les kystes éclatent mais les trophozoïtes résistent.", "Aucune conséquence."], "Sérum physiologique pour l'état frais (Zajac et al.)."],
-  ["Tu mets du lugol avant d'avoir regardé l'état frais.", "Le lugol tue les trophozoïtes : tu perds leur mobilité, le meilleur critère.", ["Le lugol fait bouger les trophozoïtes.", "Le lugol dissout les kystes.", "Aucune conséquence."], "Regarder d'abord sans colorant, puis ajouter le lugol pour les kystes (Zajac et al.)."],
-  ["Tu lis une flottation sans lamelle.", "La préparation sèche vite, n'a pas de plan net et ne se lit pas au ×40.", ["Les œufs se voient mieux sans lamelle.", "Les œufs éclatent.", "Aucune conséquence."], "Toujours une lamelle (Zajac et al.)."],
-  ["Tu balaies la flottation à l'objectif ×4.", "Les gros œufs se voient, mais les protozoaires passent inaperçus.", ["Tout se voit mieux au ×4.", "Les œufs paraissent plus grands que nature.", "Aucune conséquence."], "Balayer au ×10, vérifier au ×40 (Zajac et al.)."],
-  ["Tu utilises l'objectif ×100 à immersion sur une flottation.", "La solution peut abîmer la lentille et la pression fait bouger les éléments.", ["L'image est plus nette et stable.", "L'huile dissout les œufs.", "Aucune conséquence."], "Pas d'immersion sur une flottation (Zajac et al.)."],
-  ["Tu lis la lamelle sans toucher à la vis micrométrique.", "Œufs, kystes et ookystes ne sont pas dans le même plan : tu en rates.", ["Tout est dans le même plan sous une lamelle.", "La vis micrométrique abîme la préparation.", "Aucune conséquence."], "Jouer en permanence avec la vis micrométrique (Zajac et al.)."],
-  ["Tu balaies la lamelle au hasard, sans méthode.", "Tu risques d'oublier des zones ou de compter deux fois le même élément.", ["C'est plus rapide et tout aussi fiable.", "Les œufs se regroupent au centre de toute façon.", "Aucune conséquence."], "Serpentin d'un coin à l'autre, champs qui se chevauchent légèrement (OMS, Planches 2021)."],
-  ["Tu fais un Baermann sur des selles ramassées au sol depuis plusieurs jours.", "Nématodes libres et larves écloses d'œufs de strongles se mêlent aux larves recherchées.", ["Les larves de strongles respiratoires sont plus nombreuses.", "Les selles sèches donnent un meilleur rendement.", "Aucune conséquence."], "Selles fraîches, prélevées dans le rectum chez les grands animaux (Zajac et al.)."],
-  ["Test de Knott : tu prends du formol à 10 % au lieu de 2 %.", "Les hématies sont fixées au lieu d'être lysées : le culot est illisible.", ["Les microfilaires sont mieux colorées.", "Les microfilaires se multiplient.", "Aucune conséquence."], "Formol à 2 % : il lyse les hématies et fixe les microfilaires (Zajac et al.)."],
-  ["Tu mesures un œuf au ×40 avec le facteur noté pour le ×10.", "La taille calculée est fausse : chaque objectif a son propre facteur.", ["La taille est juste, le facteur ne change pas.", "L'œuf paraît simplement plus net.", "Aucune conséquence."], "Utiliser le facteur de l'objectif en cours (Zajac et al.)."]
+  ["Tu lis la cellule de McMaster dès qu'elle est remplie, sans attendre.", "Les œufs n'ont pas fini de remonter sous la grille : on en compte trop peu.", ["Les œufs sont encore en mouvement : on en compte certains deux fois.", "Les débris n'ont pas fini de retomber : ils gênent la lecture, mais le compte reste juste.", "Les œufs restent collés aux parois : on ne compte que les plus gros."], "Attendre 10 minutes avant la lecture."],
+  ["Des bulles restent dans la chambre de McMaster.", "Une partie du volume lu est occupée par de l'air, donc le comptage est faux ; il faut remplir à nouveau.", ["Les bulles grossissent les œufs comme une loupe, donc seule la mesure est fausse ; le comptage reste valable.", "Les bulles attirent les œufs sous la grille, donc le comptage est surestimé ; on divise par deux.", "Il suffit d'ignorer les œufs collés aux bulles, donc le comptage reste valable ; inutile de remplir à nouveau."], "Remplir rapidement les 2 chambres, en évitant les bulles."],
+  ["Pour un cheval, tu fais la flottation avec de l'eau au lieu d'une solution dense.", "Résultat faussement négatif : les œufs, plus denses que l'eau, coulent.", ["Résultat juste mais plus lent : les œufs remontent en 30 minutes au lieu de 10.", "Résultat faussement positif : les débris végétaux flottent et ressemblent à des œufs.", "Résultat partiel : seuls les œufs de strongles coulent, les ookystes flottent toujours."], "Il faut une solution dense : NaCl saturé pour les chevaux et les ruminants."],
+  ["Baermann : la gaze dépasse et trempe hors de l'entonnoir.", "L'eau s'écoule par la gaze, le niveau baisse et les larves ne descendent plus.", ["Les débris passent dans le tuyau, la lecture est sale mais le résultat reste juste.", "Les larves remontent le long de la gaze et quittent l'entonnoir par le haut.", "L'eau se refroidit en s'évaporant et les larves s'immobilisent dans les selles."], "Envelopper les fèces dans la gaze pour éviter qu'elle fasse mèche."],
+  ["Baermann : des bulles d'air restent dans le tuyau.", "Les larves s'arrêtent à la bulle et n'atteignent pas le clamp.", ["L'air oxygène l'eau et les larves descendent plus vite.", "Les bulles faussent seulement le volume recueilli, il suffit d'en prendre 1 mL de plus.", "L'air remonte seul vers l'entonnoir en quelques minutes, sans effet sur le résultat."], "Chasser les bulles d'air en appuyant sur le tuyau avant de déposer les fèces."],
+  ["Baermann : tu lis le liquide au bout de 2 heures.", "Trop tôt : la plupart des larves n'ont pas encore quitté les selles.", ["Suffisant : les larves les plus lourdes sont déjà au fond, cela suffit pour conclure.", "Idéal : les larves sont encore vivantes, donc plus faciles à repérer.", "Trop tôt pour identifier : les larves sont là, mais trop actives ; il faut les tuer à la chaleur."], "Attendre 18 à 24 heures."],
+  ["Sédimentation : après la centrifugation, tu gardes le surnageant et tu jettes le culot.", "Tu as jeté les œufs : ils étaient dans le culot.", ["Tu as gardé les kystes : ils sont légers et restent dans le surnageant.", "Tu as jeté surtout des débris : les œufs restent dans l'anneau entre l'éther et le formol.", "Tu n'as perdu que les œufs de douve : les autres restent en suspension dans le formol."], "Rejeter le surnageant (éther, débris, formol) et ne garder que le culot."],
+  ["Flottation totale : tu ne remplis pas le tube jusqu'au ménisque bombant.", "La lamelle ne touche pas le liquide, donc les œufs remontés ne s'y collent pas.", ["Le liquide déborde quand on pose la lamelle, donc les œufs remontés sont perdus.", "Les œufs se collent au bord du tube, donc on les récupère à la pipette.", "La remontée est plus lente, donc il suffit de laisser la lamelle 10 minutes de plus."], "Remplir jusqu'à former un ménisque bombant avant de poser la lamelle."],
+  ["Tu prépares la solution de NaCl sans contrôler sa densité.", "Sous 1,20, la solution est trop légère et une partie des œufs ne flotte pas.", ["Au-dessus de 1,20, la solution écrase les œufs, c'est pourquoi on la dilue toujours un peu.", "Seule la McMaster est concernée ; en flottation totale, la densité compte peu.", "Sans contrôle, le sel peut cristalliser sur la lamelle et cacher les œufs."], "Vérifier que la densité atteint au moins 1,20."],
+  ["Tu lis la cassette Angio Detect® au bout de 30 minutes.", "Non interprétable : des bandes peuvent apparaître ou pâlir après le délai.", ["Plus sensible : une bande apparue après 15 minutes signe un faible positif.", "Encore valable : la cassette reste lisible jusqu'à 1 heure si elle est à plat.", "Valable pour le test : seule la bande de contrôle pâlit avec le temps."], "Lire exactement 15 minutes après le dépôt, ni avant, ni après."],
+  ["IFD : la lame sèche pendant que tu aspires le surplus de marquage.", "Le fond devient fluorescent et la lecture devient douteuse.", ["Le marquage se fixe mieux et les kystes brillent davantage.", "Les kystes se décollent de la lame, mais le fond reste propre.", "Les ookystes de Cryptosporidium se déforment et deviennent ovales."], "Aspirer le surplus sans laisser la lame sécher."],
+  ["IFD : tu laisses la lame montée à la lumière avant de la lire.", "La fluorescence s'éteint peu à peu et les kystes deviennent difficiles à voir.", ["La fluorescence augmente avec l'exposition, il vaut mieux attendre un peu.", "Seul le fond s'éteint et le contraste devient meilleur.", "Les kystes changent de couleur et on confond Giardia et Cryptosporidium."], "Tenir la lame à l'abri de la lumière."],
+  ["Test de Knott : tu oublies la centrifugation.", "Les microfilaires restent dispersées dans 10 mL et peuvent passer inaperçues.", ["Le formol à 2 % les fait sédimenter en 10 minutes, la centrifugation est facultative.", "Les microfilaires restent vivantes et sortent du champ en nageant.", "Le culot est plus propre, ce qui aide pour les faibles charges."], "Centrifuger 10 minutes à 500 g et examiner le culot."],
+  ["Tu congèles le prélèvement pour l'analyser plus tard.", "Mauvais choix : la congélation déforme les œufs ; il fallait le réfrigérateur.", ["Bon choix : la congélation tue les œufs sans changer leur aspect.", "Bon choix avant un Baermann : la congélation bloque l'éclosion.", "Sans importance pour les helminthes : seuls les kystes de protozoaires sont abîmés."], "Réfrigérateur, 1 à 3 jours, jamais de congélation (Zajac et al. ; Beugnet et al. 2025)."],
+  ["Tu fais l'état frais avec de l'eau au lieu de sérum physiologique.", "L'eau fait éclater les trophozoïtes, qui ne bougent plus.", ["L'eau rend les trophozoïtes plus transparents et leurs noyaux plus visibles.", "Les trophozoïtes s'enkystent aussitôt et on voit des kystes à leur place.", "L'eau fait gonfler les kystes, plus grands mais encore identifiables."], "Sérum physiologique pour l'état frais (Zajac et al.)."],
+  ["Tu mets du lugol avant d'avoir regardé l'état frais.", "Le lugol tue les trophozoïtes, et leur mobilité ne peut plus servir à les reconnaître.", ["Le lugol accélère les trophozoïtes, qui sortent trop vite du champ.", "Le lugol colore les trophozoïtes en bleu-noir, qu'on confond avec de l'amidon.", "Le lugol n'agit que sur les kystes, et les trophozoïtes restent mobiles."], "Regarder d'abord sans colorant, puis ajouter le lugol pour les kystes (Zajac et al.)."],
+  ["Tu lis une flottation sans lamelle.", "La goutte sèche vite, sans plan net, et ne se lit pas au ×40.", ["Les œufs se voient mieux, car rien ne les écrase.", "Seule la mesure est faussée, l'identification au ×40 reste possible.", "Les œufs éclatent au contact de l'air et deviennent méconnaissables."], "Toujours une lamelle (Zajac et al.)."],
+  ["Tu balaies la flottation à l'objectif ×4.", "Les gros œufs se voient, mais les petits éléments comme les ookystes passent inaperçus.", ["Tout se voit, mais les tailles mesurées au ×4 sont fausses.", "Les gros œufs sortent du champ, et seuls les petits éléments restent visibles.", "Le champ est si grand qu'on compte deux fois chaque œuf."], "Balayer au ×10, vérifier au ×40 (Zajac et al.)."],
+  ["Tu utilises l'objectif ×100 à immersion sur une flottation.", "La solution dense salit la lentille et la pression de l'objectif fait bouger les éléments.", ["L'image est plus nette, c'est l'objectif conseillé pour les ookystes.", "L'huile fait remonter les œufs sous la lamelle, et le comptage est surestimé.", "Seul le temps de balayage augmente, la lecture reste fiable."], "Pas d'immersion sur une flottation (Zajac et al.)."],
+  ["Tu lis la lamelle sans toucher à la vis micrométrique.", "Les éléments ne sont pas tous au même niveau, donc certains restent flous et passent inaperçus.", ["Tout est dans le plan de la lamelle, donc on mesure mal mais on ne rate rien.", "La vis macrométrique suffit, donc chaque élément reste net.", "Les petits éléments restent nets, donc seuls les gros œufs, faciles à voir, sont mal mesurés."], "Jouer en permanence avec la vis micrométrique (Zajac et al.)."],
+  ["Tu balaies la lamelle au hasard, sans méthode.", "Des zones sont oubliées et des éléments comptés deux fois.", ["Le balayage prend plus de temps, mais le résultat reste juste.", "Le hasard évite de biaiser le comptage, c'est même recommandé.", "Seul le centre compte, car les œufs s'y rassemblent sous la lamelle."], "Serpentin d'un coin à l'autre, champs qui se chevauchent légèrement (OMS, Planches 2021)."],
+  ["Tu fais un Baermann sur des selles ramassées au sol depuis plusieurs jours.", "Des nématodes libres et des larves sorties d'œufs de strongles se mêlent aux larves recherchées.", ["Les larves de strongles respiratoires se multiplient dans les selles et la charge est surestimée.", "Les selles sèches retiennent les larves, il suffit d'allonger le Baermann à 48 heures.", "Le rendement baisse, mais les larves trouvées sont toujours celles du parasite recherché."], "Selles fraîches, prélevées dans le rectum chez les grands animaux (Zajac et al.)."],
+  ["Test de Knott : tu prends du formol à 10 % au lieu de 2 %.", "Les hématies sont fixées au lieu d'être lysées, et le culot devient illisible.", ["Le formol à 10 % lyse mieux les hématies, et le culot est plus propre.", "Les microfilaires se rétractent, mais le culot reste propre.", "Le formol à 10 % colore les microfilaires en rose, plus faciles à voir."], "Formol à 2 % : il lyse les hématies et fixe les microfilaires (Zajac et al.)."],
+  ["Tu mesures un œuf au ×40 avec le facteur noté pour le ×10.", "Taille fausse : chaque objectif a son propre facteur.", ["Taille juste : le facteur dépend de l'oculaire, pas de l'objectif.", "Taille juste : il suffit de diviser ensuite par le grossissement de l'oculaire.", "Taille presque juste : l'erreur reste de l'ordre de 5 %."], "Utiliser le facteur de l'objectif en cours (Zajac et al.)."]
 ];
 /* erreurs évidentes, pour le niveau Débutant */
 const ERR_FACILES = ["Des bulles restent dans la chambre", "Tu lis la cellule de McMaster dès", "Baermann : tu lis le liquide au bout de 2 heures",
-  "Sédimentation : tu agites le tube d'éther", "Sédimentation : après la centrifugation, tu gardes le surnageant", "Tu congèles le prélèvement",
+  "Pour un cheval, tu fais la flottation avec de l'eau", "Sédimentation : après la centrifugation, tu gardes le surnageant", "Tu congèles le prélèvement",
   "Tu lis une flottation sans lamelle", "Tu lis la lamelle sans toucher", "Tu balaies la lamelle au hasard"];
 QB.erreur = () => {
   const L = NV().r < 2 ? ERREURS.filter(x => ERR_FACILES.some(p => x[0].startsWith(p))) : ERREURS;
@@ -5281,7 +5335,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 108"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 112"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
