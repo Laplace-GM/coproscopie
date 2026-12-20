@@ -3269,7 +3269,7 @@ QB.depart = vis => {
   const ids = new Set(qzVisibles(true).map(e => e.id)), paires = [];
   const rr = (a, b) => Math.min(NV().r, capR(a), capR(b));
   vis.forEach(a => a.confusions.forEach(c => { const b = byId[c.avec];
-    if(c.lien && c.critere && c.critere.length >= 30 && !/^même critère|indiscernable|aucun critère|aucune distinction/i.test(c.critere)
+    if(c.lien && c.critere && c.critere.length >= 30 && !/^même critère|indiscernable|aucun critère|aucune distinction|en cas de doute|^taille et largeur/i.test(c.critere)
       && b && ids.has(b.id) && cle(a, rr(a, b)).k !== cle(b, rr(a, b)).k) paires.push([a, b, c.critere]); }));
   if(!paires.length) return null;
   let cand = paires.filter(p => !QZ.recent.includes(p[0].id)); if(!cand.length) cand = paires;
@@ -3283,7 +3283,7 @@ QB.depart = vis => {
   const catEl = x => x.groupe === "pseudoparasite" ? "pseudo" : x.groupe === "larve" || /^larve/i.test(x.element || "") ? "larve" : x.groupe === "protozoaire" ? "proto" : "oeuf";
   const ca = catEl(a), cb = catEl(b), pseudo = ca === "pseudo" || cb === "pseudo";
   const vague = t => t.length < 30 || /^(même critère|hôte seul|indiscernable|également|taille très proche)/i.test(t.trim())
-    || /indiscernable|aucun critère|aucune distinction|identique|très proche|l'hôte (tranche|oriente|nomme|distingue)|seul l'hôte|contexte/i.test(t);
+    || /indiscernable|aucun critère|aucune distinction|identique|très proche|l'hôte (tranche|oriente|nomme|distingue)|seul l'hôte|contexte|en cas de doute|^taille et largeur|pour trancher/i.test(t);
   const horsSujet = t => (!pseudo && /bulle|amidon|levure|pollen|gouttelette|cristal|végéta|trichome|acarien|spore/i.test(t))
     || ((ca === "oeuf" || cb === "oeuf") && ca !== "larve" && cb !== "larve" && /\blarve|queue|épine caudale|œsophage|cavité buccale/i.test(t))
     || (ca === "larve" && cb === "larve" && /coque|opercul|bouchon|morula|blastomère|sporocyste/i.test(t))
@@ -3291,31 +3291,103 @@ QB.depart = vis => {
   const paireOk = (x, c) => { const y = byId[c.avec]; return y && catEl(x) === ca && (catEl(y) === ca || catEl(y) === cb); };
   const autres = [], cands = (x, strict) => x.confusions.filter(c => c.critere && c.critere !== crit && c.avec !== a.id && c.avec !== b.id && x.id !== a.id && x.id !== b.id
     && (!strict || paireOk(x, c))).map(c => c.critere);
-  const ajoute = L => L.filter(t => neutre(t) && !vague(t) && !horsSujet(t)).forEach(t => { if(autres.length < nlChoix() - 1 && !autres.includes(t)) autres.push(t); });
+  /* une piste sans nom ne parle pas d'un autre groupe (« le bothriocéphale », « les levures ») si la paire n'en a rien à voir */
+  const sA = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const vocAB = sA([a, b].map(x => Object.entries(x).filter(([k]) => !["confusions","images"].includes(k)).map(([, v]) => typeof v === "string" ? v : JSON.stringify(v)).join(" ")).join(" "));
+  const TAXV = QB._taxv || (QB._taxv = new Set(F.flatMap(x => sA([x.nom, x.nom_fr, x.famille, x.type_morpho].filter(Boolean).join(" ")).split(/[^a-z]+/)).filter(w => w.length > 5).map(w => w.replace(/s$/, ""))));
+  const surPaire = t => sA(t).split(/[^a-z]+/).filter(w => w.length > 5).map(w => w.replace(/s$/, "")).every(w => !TAXV.has(w) || vocAB.includes(w));
+  const horsPaire = new Set();
+  const ajoute = L => L.filter(t => neutre(t) && !vague(t) && !horsSujet(t)).forEach(t => { if(autres.length < 14 && !autres.includes(t)){ autres.push(t); if(!surPaire(t)) horsPaire.add(t); } });
   ajoute(shuffle(F.filter(x => x.type_morpho && (x.type_morpho === a.type_morpho || x.type_morpho === b.type_morpho)).flatMap(x => cands(x, true))));
   ajoute(shuffle(F.filter(x => x.groupe === a.groupe || x.groupe === b.groupe).flatMap(x => cands(x, true))));
   ajoute(shuffle(F.flatMap(x => cands(x, true))));
-  /* les meilleures fausses pistes : le bon critère avec les deux parasites inversés, et une fausse comparaison de taille */
+  /* Les fausses pistes doivent ressembler à la bonne réponse : si le bon critère nomme les deux parasites, les fausses aussi.
+     Trois sources : critères d'AUTRES paires réécrits avec les noms de cette paire (dans un ordre tiré au sort),
+     le bon critère inversé (pas systématique), une fausse comparaison de taille. */
   const jetons = x => { const m = x.nom.split(/[\s(]/).filter(Boolean), G = m[0], sp = (m[1] || "").replace(/[^a-zà-ÿ]/gi, "");
     const L = [x.nom.split(" (")[0]]; if(sp && sp.length > 2 && !/^spp?$/.test(sp)) L.push(`${G} ${sp}`, `${G[0]}. ${sp}`); if(G.length > 3) L.push(G);
     return [...new Set(L)].sort((u, v) => v.length - u.length); };
-  const ja = jetons(a), jb = jetons(b), memeGenre = genreDe(a) === genreDe(b);
-  const marquer = (t, J, tag) => J.filter(j => !(memeGenre && j === genreDe(a))).reduce((s, j) => s.replace(new RegExp(j.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), tag), t);
-  const pistes = []; let critAff = crit;
-  { const m = marquer(marquer(crit, ja, "\u0001"), jb, "\u0002");
-    if(/\u0001|\u0002/.test(m)){
-      const disp = x => cle(x, r).html.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'");
-      const inv = m.replace(/\u0001/g, "\u0003").replace(/\u0002/g, disp(a)).replace(/\u0003/g, disp(b));
-      critAff = m.replace(/\u0001/g, disp(a)).replace(/\u0002/g, disp(b));
-      if(inv !== critAff) pistes.push(inv);
-    } }
-  if(a.L_max != null && b.L_max != null && a.L_max / a.L_min < 2 && b.L_max / b.L_min < 2 && Math.random() < 0.5){
-    const ma = (a.L_min + a.L_max) / 2, mb = (b.L_min + b.L_max) / 2, [gd, pt] = ma >= mb ? [b, a] : [a, b];
-    const nm = x => cle(x, r).html.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'");
-    if(Math.abs(ma - mb) / Math.min(ma, mb) > 0.15) pistes.push(`${nm(gd)} (${gd.L_min}–${gd.L_max} µm) est nettement plus grand que ${nm(pt)} (${pt.L_min}–${pt.L_max} µm).`);
+  const rx = j => new RegExp(j.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+  const marquerG = (t, J, tag, sauf) => J.filter(j => j !== sauf).reduce((s, j) => s.replace(rx(j), tag), t);
+  const disp = x => cle(x, r).html.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'");
+  const ga = genreDe(a), gb = genreDe(b), memeGenre = ga === gb;
+  const m = marquerG(marquerG(crit, jetons(a), "\u0001", memeGenre ? ga : null), jetons(b), "\u0002", memeGenre ? gb : null);
+  const avecNoms = /\u0001|\u0002/.test(m);
+  let critAff = crit, inv = null;
+  if(avecNoms){
+    critAff = m.replace(/\u0001/g, disp(a)).replace(/\u0002/g, disp(b));
+    inv = m.replace(/\u0001/g, "\u0003").replace(/\u0002/g, disp(a)).replace(/\u0003/g, disp(b));
+    if(inv === critAff) inv = null;
   }
-  const fausses = [...pistes.filter(t => t !== crit && t !== critAff), ...autres].filter((t, i, L) => L.indexOf(t) === i).slice(0, nlChoix() - 1);
+  /* un nom commun resté en clair (« un spermatozoïde ») rendrait la phrase inversée ou réécrite contradictoire */
+  const racine = x => { const w = x.nom.split(/[\s(/,]/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/s$/, ""); return w.length > 4 ? w.slice(0, Math.max(5, w.length - 2)) : null; };
+  const sansAccent = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const resteNom = (t, X) => { const R0 = sansAccent(t.split(disp(a)).join(" ").split(disp(b)).join(" ")); return X.some(x => { const k = racine(x); return k && R0.includes(k); }); };
+  if(inv && resteNom(inv, [a, b])) inv = null;
+  const mots = t => new Set(t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z]+/).filter(w => w.length > 3));
+  const recouvre = (u, v) => { const A = mots(u), B = mots(v); let n = 0; A.forEach(w => { if(B.has(w)) n++; }); return n / Math.max(1, Math.min(A.size, B.size)); };
+  const nomme = [];
+  if(avecNoms){
+    /* critères d'autres paires, loin de celle-ci (pas de voisin, pas le même genre), sans chiffre, réécrits avec ces deux noms */
+    const proches = new Set([a.id, b.id, ...a.confusions.map(c => c.avec), ...b.confusions.map(c => c.avec)]);
+    const gAB = new Set([ga, gb]), reste = t => t.split(disp(a)).join(" ").split(disp(b)).join(" ");
+    /* une piste réécrite ne parle que de structures qui existent chez l'un des deux (pas de bouchons pour un taeniidé) */
+    const LEX = ["bouchon","opercul","alveol","blastom","morula","larve","strie","radi","embryophore","crochet","oncosphere","piriforme","mamelon",
+      "flagell","noyau","sporocyst","sporozo","micropyle","queue","epine","gaine","oesophage","capsule","ballonnet","bourgeon","membrane","bouton","axoneme","caryosome"];
+    const voc = sansAccent([a, b].map(x => Object.entries(x).filter(([k]) => !["confusions","images"].includes(k)).map(([, v]) => typeof v === "string" ? v : JSON.stringify(v)).join(" ")).join(" "));
+    const NOMSF = [...new Set(F.flatMap(x => x.nom.split(/[^A-Za-zÀ-ÿŒœ]+/)).filter(w => /^[A-ZŒ]/.test(w) && w.length > 4))];
+    const HOTE = /\b(bovins?|ovins?|caprins?|chiens?|chats?|chevaux|cheval|équins?|souris|lapins?|porcs?|oiseaux|oiseau|volailles?|reptiles?|rats?|furets?|ruminants?)\b/i;
+    const pertinent = t => { const T = sansAccent(t); return LEX.every(k => !T.includes(k) || voc.includes(k)); };
+    F.forEach(x => x.confusions.forEach(c => { const y = byId[c.avec], t0 = c.critere;
+      if(!y || !t0 || t0 === crit || proches.has(x.id) || proches.has(y.id) || gAB.has(genreDe(x)) || gAB.has(genreDe(y))
+        || !paireOk(x, c) || /\d/.test(t0) || /^h[ôo]te/i.test(t0.trim()) || vague(t0) || horsSujet(t0) || !pertinent(t0)) return;
+      const mg = genreDe(x) === genreDe(y);
+      const t = marquerG(marquerG(t0, jetons(x), "\u0001", mg ? genreDe(x) : null), jetons(y), "\u0002", mg ? genreDe(y) : null);
+      if(!t.includes("\u0001") || !t.includes("\u0002")) return;
+      const [p, q] = Math.random() < 0.5 ? [a, b] : [b, a];
+      const s2 = t.replace(/\u0001/g, disp(p)).replace(/\u0002/g, disp(q)), R2 = reste(s2);
+      if(/\b[A-Z]\.\s?[a-z]/.test(R2) || GENRES.some(g => R2.includes(g)) || resteNom(s2, [x, y]) || NOMSF.some(w => R2.includes(w)) || HOTE.test(s2) || recouvre(s2, crit) >= 0.3) return;
+      if(!nomme.includes(s2)) nomme.push({t:s2, src:t0}); }));
+    /* les caractères de la fiche échangés entre les deux (faux par construction), sur un autre caractère que le bon critère */
+    const court = t => { const v = String(t || "").split(/[,;(:]/)[0].trim(); return v.charAt(0).toLowerCase() + v.slice(1); };
+    [["coque","Coque"],["contenu","Contenu"],["forme","Forme"],["couleur","Couleur"]].forEach(([k, L]) => {
+      const va = court(a[k]), vb = court(b[k]), na = sansAccent(va), nb = sansAccent(vb);
+      if(/:/.test(va + vb) || /^(normale?s?|pas de |aucun)/.test(na) || /^(normale?s?|pas de |aucun)/.test(nb) || /^(a|à) l/.test(na + " " ) || /^(a|à) l/.test(nb) || na.includes(nb) || nb.includes(na) || va.length < 6 || vb.length < 6 || va.length > 70 || vb.length > 70 || sansAccent(va) === sansAccent(vb) || recouvre(va, vb) >= 0.5) return;
+      if(sansAccent(crit).includes(k) || recouvre(va, crit) >= 0.3 || recouvre(vb, crit) >= 0.3) return;
+      const [p, q, vp, vq] = Math.random() < 0.5 ? [a, b, vb, va] : [b, a, va, vb];
+      nomme.push({t:`${L} : ${vp} chez ${disp(p)}, ${vq} chez ${disp(q)}.`, src:`attr:${k}:${a.id}:${b.id}`}); });
+    /* présence / absence d'opercule ou de bouchons, échangée ; allongement inversé */
+    [["opercule","un opercule","opercul"],["bouchons","des bouchons polaires","bouchon"]].forEach(([k, lib, rac]) => {
+      if(typeof a[k] !== "boolean" || typeof b[k] !== "boolean" || a[k] === b[k] || sansAccent(crit).includes(rac)) return;
+      const [avec, sans] = a[k] ? [b, a] : [a, b];
+      nomme.push({t:`${disp(avec)} porte ${lib}, que ${disp(sans)} n'a pas.`, src:`bool:${k}:${a.id}:${b.id}`}); });
+    if(Math.random() < 0.4 && a.Ll_ratio && b.Ll_ratio && Math.abs(a.Ll_ratio - b.Ll_ratio) > 0.25 && !/allong|rond|sph[ée]r|ovo[iï]d|elliptique/i.test(crit)){
+      const [rond, long] = a.Ll_ratio < b.Ll_ratio ? [a, b] : [b, a];
+      nomme.push({t:`${disp(rond)} est nettement plus allongé que ${disp(long)}, presque deux fois plus long que large.`, src:`ll:${a.id}:${b.id}`});
+    }
+    /* éviter de resservir les mêmes pistes : on prend d'abord les moins servies depuis l'ouverture */
+    QZ.critN = QZ.critN || {};
+    QZ.critQ = (QZ.critQ || 0) + 1;
+    const plafond = 1 + QZ.critQ / 25, libre = k => (QZ.critN[k] || 0) < plafond;
+    const tri = nomme.filter(o => libre(o.src)).map(o => ({...o, k:(QZ.critN[o.src] || 0) + Math.random() * 0.9})).sort((u, v) => u.k - v.k);
+    nomme.length = 0; tri.slice(0, nlChoix() - 1).forEach(o => { nomme.push(o.t); QZ.critN[o.src] = (QZ.critN[o.src] || 0) + 1; });
+    /* fausse comparaison de taille */
+    if(ca === cb && a.L_max != null && b.L_max != null && a.L_max / a.L_min < 2 && b.L_max / b.L_min < 2 && Math.random() < 0.4){
+      const ma = (a.L_min + a.L_max) / 2, mb = (b.L_min + b.L_max) / 2, [gd, pt] = ma >= mb ? [b, a] : [a, b];
+      if(Math.abs(ma - mb) / Math.min(ma, mb) > 0.15) nomme.splice(Math.floor(Math.random() * 2), 0, `${disp(gd)} (${gd.L_min}–${gd.L_max} µm) est nettement plus grand que ${disp(pt)} (${pt.L_min}–${pt.L_max} µm).`);
+    }
+    /* l'inversion : une fois sur trois, ou faute d'autre piste nommée */
+    if(inv && (Math.random() < 0.25 || nomme.length < 2)) nomme.splice(Math.floor(Math.random() * (nomme.length + 1)), 0, inv);
+  }
+  /* bon critère sans nom : fausses pistes sans nom ; bon critère avec noms : d'abord des pistes nommées */
+  QZ.critN = QZ.critN || {};
+  QZ.critQ2 = (QZ.critQ2 || 0) + 1;
+  const autresTri = autres.map(t => ({t, k:(QZ.critN[t] || 0) + Math.random() * 0.9 + ((QZ.critN[t] || 0) >= 1 + QZ.critQ2 / 25 ? 100 : 0) + (horsPaire.has(t) ? 50 : 0)})).sort((u, v) => u.k - v.k).map(o => o.t);
+  const prem = [...(avecNoms ? nomme : []), ...autresTri.filter(t => !horsPaire.has(t))];
+  /* pistes d'un autre groupe : seulement pour atteindre le minimum de deux */
+  const fausses = [...prem, ...(prem.length < 2 ? autresTri.filter(t => horsPaire.has(t)).slice(0, 2 - prem.length) : [])].filter(t => t !== crit && t !== critAff).filter((t, i, L) => L.indexOf(t) === i).slice(0, nlChoix() - 1);
   autres.length = 0; autres.push(...fausses);
+  fausses.forEach(t => { if(autresTri.includes(t)) QZ.critN[t] = (QZ.critN[t] || 0) + 1; });
   if(autres.length < 2) return null;
   return {e:a, q:`Qu'est-ce qui départage ${cle(a, r).html} et ${cle(b, r).html} ?`,
     opts:shuffle([{html:esc(critAff), ok:true, fiche:a}, ...autres.map(t => ({html:esc(t), ok:false, fiche:a}))]), kind:"texte",
@@ -5335,7 +5407,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 112"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 113"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
