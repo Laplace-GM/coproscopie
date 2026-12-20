@@ -834,6 +834,14 @@ a.chip{text-decoration:none;display:inline-block}
 .ac-jour .ac-ico{background:var(--card);color:var(--ink)}
 .ac-jt{flex:1}
 [data-theme="nuit"] .ac-principal .ac-ico{background:rgba(0,0,0,.14)}
+
+.qz-volet{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:2px 12px;margin:0 0 12px}
+.qz-volet summary{cursor:pointer;padding:9px 0;font-size:14px;font-weight:600;color:var(--slate);display:block;list-style:none}
+.qz-volet summary::-webkit-details-marker{display:none}
+.qz-volet summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
+.qz-volet[open] summary::before{transform:rotate(90deg)}
+.qz-volet[open]{padding-bottom:10px}
+.qz-volet .qz-tiles{margin-top:2px}
 </style>
 </head>
 <body>
@@ -944,6 +952,16 @@ a.chip{text-decoration:none;display:inline-block}
   <!-- ─────────── QUIZ ─────────── -->
   <section id="vue-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
     <div class="qz-grade" id="qz-grade"></div>
+    <details class="qz-volet" id="qz-prog">
+      <summary>Mes progrès <span class="qz-opt-res">collection, maîtrise, pièges, diplômes</span></summary>
+      <div class="qz-tiles">
+        <button class="qz-tile" id="qz-col"></button>
+        <button class="qz-tile" id="qz-maitrise"></button>
+        <button class="qz-tile" id="qz-pieges"></button>
+        <button class="qz-tile" id="qz-rev" aria-pressed="false"></button>
+        <button class="qz-tile qz-t2" id="qz-dipl"></button>
+      </div>
+    </details>
     <div class="qz-jour" id="qz-jour"></div>
     <div class="quiz-set">
       <div class="qz-lbl">Niveau de difficulté</div>
@@ -953,20 +971,14 @@ a.chip{text-decoration:none;display:inline-block}
       <div class="seg seg-plein seg-cat"><button data-cat="id" aria-pressed="true">Identification</button><button data-cat="labo" aria-pressed="false">Gestes et mots du laboratoire</button></div>
       <div class="seg seg-plein"><button id="qz-serie" aria-pressed="true">Série de 10</button><button id="qz-libre" aria-pressed="false">Sans fin</button></div>
       <p class="qz-note qz-note-j">Série de 10 : compte pour les médailles, la collection et les diplômes. Sans fin : entraînement libre, sans récompense.</p>
-      <div class="qz-h qz-h2">Autres modes de jeu</div>
-      <div class="qz-jeux">
-        <button class="qz-tile" id="qz-cas"><b>Cas clinique</b><span>de l'animal au compte rendu</span></button>
-        <button class="qz-tile" id="qz-defi"><b>Défi 60 s</b><span></span></button>
-        <button class="qz-tile" id="qz-duel"><b>Duel à deux</b><span>sur le même téléphone</span></button>
-      </div>
-      <div class="qz-h">Mes progrès</div>
-      <div class="qz-tiles">
-        <button class="qz-tile" id="qz-col"></button>
-        <button class="qz-tile" id="qz-maitrise"></button>
-        <button class="qz-tile" id="qz-pieges"></button>
-        <button class="qz-tile" id="qz-rev" aria-pressed="false"></button>
-        <button class="qz-tile qz-t2" id="qz-dipl"></button>
-      </div>
+      <details class="qz-volet" id="qz-autres">
+        <summary>Autres modes de jeu <span class="qz-opt-res">cas clinique, défi 60 s, duel</span></summary>
+        <div class="qz-jeux">
+          <button class="qz-tile" id="qz-cas"><b>Cas clinique</b><span>de l'animal au compte rendu</span></button>
+          <button class="qz-tile" id="qz-defi"><b>Défi 60 s</b><span></span></button>
+          <button class="qz-tile" id="qz-duel"><b>Duel à deux</b><span>sur le même téléphone</span></button>
+        </div>
+      </details>
       <details class="qz-reglages">
         <summary>Options <span class="qz-opt-res" id="qz-opt-res"></span></summary>
         <div class="qz-lbl">Images</div>
@@ -5175,7 +5187,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 81"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 84"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 </script>
