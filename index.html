@@ -874,12 +874,28 @@ a.chip{text-decoration:none;display:inline-block}
 #qz-m-jouer .qz-reglages{margin-top:10px}
 #qz-m-prog .qz-grade{margin-bottom:12px}
 .accueil{min-height:calc(100vh - 142px);min-height:calc(100dvh - 142px)}
+
+/* logo du bandeau = logo de l'application (œuf à quatre blastomères) */
+.top .brand-mark{background:none!important;box-shadow:none!important;border-radius:0;display:inline-flex;align-items:center;justify-content:center}
+.top .brand-mark::before,.top .brand-mark::after{display:none!important;content:none!important}
+.top .brand-mark ellipse{fill:none;stroke:currentColor;stroke-width:3.5}
+.top .brand-mark circle{fill:none;stroke:currentColor;stroke-width:3}
+/* cas du jour toujours mis en évidence, même une fois fait */
+.qz-jour.fait{background:var(--lugol-soft);border-color:var(--lugol);border-style:dashed}
+#qz-m-modes .qz-jour{border-width:1.5px}
+/* accueil : contenu centré verticalement */
+.accueil{display:flex;flex-direction:column;justify-content:center}
+.accueil .ac-in{width:100%}
+.ac-logo{width:60px;height:60px}
+.ac-in{gap:11px}
+@media (max-height:700px){ .ac-logo{display:none} }
+@media (min-height:701px) and (max-height:760px){ .ac-logo{display:inline;width:44px;height:44px} }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 80 80" width="34" height="34"><ellipse cx="40" cy="40" rx="30" ry="22"/><circle cx="31" cy="34" r="8"/><circle cx="49" cy="34" r="8"/><circle cx="31" cy="47" r="8"/><circle cx="49" cy="47" r="8"/></svg></span>
     <div>
       <h1>COPROpriétés</h1>
       <p id="top-sub">Clé de détermination</p>
@@ -5218,7 +5234,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 98"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 99"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
