@@ -890,6 +890,10 @@ a.chip{text-decoration:none;display:inline-block}
 .ac-in{gap:11px}
 @media (max-height:700px){ .ac-logo{display:none} }
 @media (min-height:701px) and (max-height:760px){ .ac-logo{display:inline;width:44px;height:44px} }
+/* maîtrise : les cases ne débordent plus */
+.mt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mt-it{min-width:0;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;font-size:12.5px;line-height:1.25}
+@media (max-width:370px){ .mt-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 </style>
 </head>
 <body>
@@ -1016,14 +1020,18 @@ a.chip{text-decoration:none;display:inline-block}
       <p class="qz-note qz-note-j">Série de 10 : compte pour les médailles, la collection et les diplômes. Sans fin : entraînement libre, sans récompense.</p>
       <details class="qz-reglages">
         <summary>Options <span class="qz-opt-res" id="qz-opt-res"></span></summary>
+        <div class="qz-opt-id">
         <div class="qz-lbl">Images</div>
         <div class="seg"><button id="qz-src-photo" aria-pressed="true">Photos</button><button id="qz-src-schema" aria-pressed="false">Schémas</button></div>
         <div class="qz-lbl">Hôtes (aucun coché = tous)</div>
         <div class="chips" id="qz-hotes"></div>
+        </div>
         <div class="qz-lbl">Types de questions (ceux en grisé ne servent pas à ce niveau)</div>
         <div class="chips" id="qz-fmts" aria-label="Formats de question"></div>
+        <div class="qz-opt-id">
         <div class="qz-lbl">Mémoire de révision : les fiches ratées reviennent plus souvent. Elle tient en quelques Ko sur ton téléphone.</div>
         <div class="chips"><button class="chip" id="qz-rev-del">Effacer mon historique</button></div>
+        </div>
       </details>
       <button class="qz-go" id="qz-go">C'est PARTI !</button>
     </div>
@@ -1948,7 +1956,7 @@ function qzNivRender(){
   gradeRender();
   const el = $("#qz-niv"); if(!el) return;
   /* les options (images, hôtes, types) ne concernent que l'identification */
-  const reg = document.querySelector(".qz-reglages"); if(reg) reg.hidden = QZ.cat === "labo";
+  document.querySelectorAll(".qz-opt-id").forEach(x => x.hidden = QZ.cat === "labo"); try{ qzFmtsRender(); qzOptRes(); }catch(_){}
   el.innerHTML = NIV_ORDRE.map(k => `<button role="radio" aria-checked="${k === QZ.niv}" data-niv="${k}"><b>${NIVEAUX[k].lbl}</b><small>${RANG_NOM[NIVEAUX[k].r]}</small></button>`).join("");
   el.querySelectorAll("[data-niv]").forEach(b => b.onclick = () => qzNiveau(b.dataset.niv));
   $("#qz-niv-txt").innerHTML = `${QZ.cat === "labo" ? LABO_TXT[QZ.niv] : NIV_TXT[QZ.niv]}<span class="med-l">Médailles : ${medLigne()}</span>`;
@@ -3138,6 +3146,16 @@ const SUCCES = [
   {id:"baermann", nom:"Roi du Baermann", desc:"Chaque larve reconnue au moins une fois", p:() => tousJustes(e => e.groupe === "larve")},
   {id:"coccidies", nom:"Coccidiologue", desc:"Chaque ookyste d'Eimeria reconnu au moins une fois", p:() => tousJustes(e => e.type_morpho === "Ookyste d'Eimeria")},
   {id:"maitre", nom:"Maître des types", desc:"10 types maîtrisés sur la carte", p:() => [Math.min(TYPES_M.filter(t => maitriseDe(t).n === 3).length, 10), 10]},
+  /* Gestes et mots du laboratoire */
+  {id:"apprenti", nom:"Apprenti laborantin", desc:"10 bonnes réponses en Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboOk || 0, 10), 10]},
+  {id:"pilier", nom:"Pilier de paillasse", desc:"200 bonnes réponses en Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboOk || 0, 200), 200]},
+  {id:"calculette", nom:"Calculette vivante", desc:"10 calculs McMaster justes", p:() => [Math.min((STATS.lb || {}).mcm || 0, 10), 10]},
+  {id:"dico", nom:"Dictionnaire ambulant", desc:"30 bonnes réponses au glossaire", p:() => [Math.min((STATS.lb || {}).glossaire || 0, 30), 30]},
+  {id:"cordeau", nom:"Protocole au cordeau", desc:"20 protocoles remis dans l'ordre", p:() => [Math.min((STATS.lb || {}).ordre || 0, 20), 20]},
+  {id:"reglage", nom:"Réglage parfait", desc:"15 bonnes réponses à « Quel réglage ? »", p:() => [Math.min((STATS.lb || {}).reglage || 0, 15), 15]},
+  {id:"motjuste", nom:"Le mot juste", desc:"20 textes à trous complétés sans erreur", p:() => [Math.min((STATS.lb || {}).trous || 0, 20), 20]},
+  {id:"vigilant", nom:"Œil du contrôle qualité", desc:"20 erreurs de manip ou de protocole repérées", p:() => [Math.min(((STATS.lb || {}).erreur || 0) + ((STATS.lb || {}).erreurlabo || 0), 20), 20]},
+  {id:"bavure", nom:"Sans bavure", desc:"10 / 10 dans une série de Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboSansFaute || 0, 1), 1]},
   {id:"chelem", nom:"Grand chelem", desc:"Les quatre diplômes d'une même catégorie", p:() => [Math.max(...["id","labo"].map(c => NIV_ORDRE.filter(k => DIPL[ck(k, c)]).length)), 4]}
 ];
 function succesAnnonce(){
@@ -3154,7 +3172,8 @@ function toast(html){
 }
 function statsReponse(Q, juste){
   if(juste){ STATS.ok = (STATS.ok || 0) + 1; STATS.suite = (STATS.suite || 0) + 1; STATS.suiteMax = Math.max(STATS.suiteMax || 0, STATS.suite);
-    if(Q.fmt === "mise" && Q.pts === 5) STATS.mise5 = (STATS.mise5 || 0) + 1; }
+    if(Q.fmt === "mise" && Q.pts === 5) STATS.mise5 = (STATS.mise5 || 0) + 1;
+    if(LABO_FMTS.includes(Q.fmt)){ STATS.laboOk = (STATS.laboOk || 0) + 1; STATS.lb = STATS.lb || {}; STATS.lb[Q.fmt] = (STATS.lb[Q.fmt] || 0) + 1; } }
   else STATS.suite = 0;
   statsSave();
 }
@@ -3926,7 +3945,7 @@ function qzBilan(){
   if(m && !QZ.res.medaille){
     QZ.res.medaille = m;
     MED[ck()] = MED[ck()] || {}; MED[ck()][m] = (MED[ck()][m] || 0) + 1; lsSet("copro-med", MED);
-    if(ok === SERIE_N){ STATS.sansFaute = (STATS.sansFaute || 0) + 1; statsSave(); }
+    if(ok === SERIE_N){ STATS.sansFaute = (STATS.sansFaute || 0) + 1; if(QZ.cat === "labo") STATS.laboSansFaute = (STATS.laboSansFaute || 0) + 1; statsSave(); }
     if(QZ.res.xpOk) xpGagner(XP_MED[m] || 0);
     succesAnnonce();
     qzNivRender();
@@ -4001,6 +4020,7 @@ function qzFmtsRender(){
 function qzOptRes(){
   const r = $("#qz-opt-res"); if(!r) return;
   const nf = [...new Set(fmtsActifs())], act = nf.filter(f => QZ.fmts.has(f)).length;
+  if(QZ.cat === "labo"){ r.textContent = act < nf.length ? `${act} type${act>1?"s":""} de questions sur ${nf.length}` : "tous les types de questions"; return; }
   r.textContent = [QZ.src === "photo" ? "photos" : "schémas",
     QZ.hotes.size ? [...QZ.hotes].map(h => HOTE_LBL[h].split(" · ")[0].toLowerCase()).join(", ") : "tous les hôtes",
     act < nf.length ? `${act} type${act>1?"s":""} de questions sur ${nf.length}` : ""].filter(Boolean).join(" · ");
@@ -5234,7 +5254,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 100"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 103"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
