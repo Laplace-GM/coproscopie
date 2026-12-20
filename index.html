@@ -1869,7 +1869,6 @@ const QFMT = {
 
   mise:     "Mise au point",
   vf:       "Vrai ou faux",
-  depart:   "Le bon critère",
   assoc:    "Associer",
   intrusl:  "L'intrus de la liste",
   mcm:      "Calcul McMaster",
@@ -1897,11 +1896,11 @@ const NIVEAUX = {
   decouverte:{lbl:"Découverte", r:0, n:3, aide:"auto", courant:true,
     fmts:POIDS({photo:28, nom:28, intrus:11, vf:11, assoc:11, intrusl:11})},
   debutant:{lbl:"Débutant", r:1, n:3, aide:"auto", courant:true,
-    fmts:POIDS({photo:20, nom:20, indices:8, intrus:10, vf:10, assoc:10, depart:8, intrusl:9, mise:5})},
+    fmts:POIDS({photo:22, nom:22, indices:8, intrus:11, vf:11, assoc:11, intrusl:10, mise:5})},
   confirme:{lbl:"Confirmé", r:2, n:4, aide:"bouton",
-    fmts:POIDS({photo:18, nom:18, indices:8, paire:8, intrus:7, depart:7, vf:7, assoc:7, intrusl:7, erreurid:8, mise:5})},
+    fmts:POIDS({photo:19, nom:19, indices:8, paire:8, intrus:8, vf:8, assoc:8, intrusl:8, erreurid:9, mise:5})},
   expert:{lbl:"Expert", r:3, n:4, aide:"aucune",
-    fmts:POIDS({photo:16, nom:16, indices:8, paire:8, erreurid:10, depart:7, intrus:8, vf:8, assoc:8, intrusl:6, mise:5})}
+    fmts:POIDS({photo:18, nom:18, indices:8, paire:8, erreurid:11, intrus:9, vf:9, assoc:8, intrusl:6, mise:5})}
 };
 const NIV_TXT = {
   decouverte:"Réponds par le grand groupe : nématode, cestode, trématode, protozoaire ou pseudoparasite. Parasites courants, 3 choix, indice affiché.",
@@ -3020,7 +3019,7 @@ function casFin(){
 
 /* ═══ DÉFI 60 SECONDES ═══ */
 const DEFI = lsGet("copro-defi") || {};
-const DEFI_FMTS = ["photo","nom","intrus","mise","enquete","vf","intrusl","depart","mcm","reglage","glossaire","analyse","materiel","etape","erreur"];
+const DEFI_FMTS = ["photo","nom","intrus","mise","enquete","vf","intrusl","mcm","reglage","glossaire","analyse","materiel","etape","erreur"];
 function defiChip(){ const b = $("#qz-defi"); if(b) b.innerHTML = `<b>Défi 60 s</b><span>record ${NV().lbl} : ${DEFI[ck()] || 0} pts</span>`; }
 function defiStart(){
   QZ.mode = "defi"; QZ.piege = null; QZ.typeFiltre = null;
@@ -3060,7 +3059,7 @@ function defiFin(){
 }
 
 /* ═══ DUEL À DEUX, sur le même téléphone ═══ */
-const DUEL_FMTS = ["photo","nom","intrus","mise","paire","vf","depart","assoc","intrusl","mcm","ordre","reglage","glossaire","analyse","materiel","etape","erreur"];
+const DUEL_FMTS = ["photo","nom","intrus","mise","paire","vf","assoc","intrusl","mcm","ordre","reglage","glossaire","analyse","materiel","etape","erreur"];
 const DUEL_N = 10;
 function duelOuvrir(){
   qzVue(true);
@@ -5407,7 +5406,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 113"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 114"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
