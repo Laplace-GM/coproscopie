@@ -802,6 +802,26 @@ a.chip{text-decoration:none;display:inline-block}
 .cn-els{list-style:none;margin:6px 0;padding:0;display:grid;gap:2px;font-size:14.5px}
 .cn-els li{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.cn-els span{color:var(--ink2);font-size:13.5px}
 .cn-act{margin-top:6px}.cn-act .chip{padding:5px 12px;font-size:13px}
+
+/* accueil */
+.accueil{position:relative;margin:-14px -16px 0;padding:22px 18px 30px;min-height:calc(100vh - 140px);overflow:hidden}
+#ac-champ{position:absolute;inset:0;z-index:0;pointer-events:none}
+.ac-in{position:relative;z-index:1;display:grid;gap:12px;max-width:520px;margin:0 auto}
+.ac-tete{text-align:center;padding:10px 6px 4px}
+.ac-logo ellipse{fill:var(--card);stroke:var(--ink);stroke-width:2.5}.ac-logo circle{fill:none;stroke:var(--ink);stroke-width:2}
+.ac-titre{font-family:var(--head);font-size:32px;font-weight:600;margin:6px 0 4px;letter-spacing:-0.3px}
+.ac-sous{font-size:14px;line-height:1.5;color:var(--ink2);margin:0 10px}
+.accueil .install{margin:0}
+.ac-principal{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--slate);color:var(--on);border:0;border-radius:var(--r-lg);padding:16px 18px;cursor:pointer;font:inherit}
+.ac-principal b{display:block;font-size:17px}.ac-principal small{display:block;font-size:13px;opacity:.8;margin-top:2px}
+.ac-grille{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ac-tuile{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-lg);padding:13px 14px;cursor:pointer;font:inherit;min-height:74px}
+.ac-tuile b{display:block;font-size:15.5px}.ac-tuile small{display:block;font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.35}
+.ac-tuile:active,.ac-principal:active{transform:scale(.98)}
+.ac-jour{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--lugol-soft);border:1px solid var(--lugol);border-radius:var(--r-lg);padding:12px 14px}
+.ac-jour b{display:block;font-size:15px}.ac-jour small{display:block;font-size:12.5px;color:var(--ink2)}
+.ac-pied{text-align:center;font-size:12px;color:var(--ink2);line-height:1.5;margin:8px 0 0}
+.top .brand[role="button"]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -818,12 +838,34 @@ a.chip{text-decoration:none;display:inline-block}
 </header>
 
 <main>
-  <div class="install" id="install" hidden>
+  <!-- ─────────── ACCUEIL ─────────── -->
+  <section id="vue-accueil" class="accueil">
+    <canvas id="ac-champ" aria-hidden="true"></canvas>
+    <div class="ac-in">
+      <div class="ac-tete">
+        <svg class="ac-logo" width="78" height="78" viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="40" rx="30" ry="22"/><circle cx="31" cy="34" r="8"/><circle cx="49" cy="34" r="8"/><circle cx="31" cy="47" r="8"/><circle cx="49" cy="47" r="8"/></svg>
+        <h2 class="ac-titre">COPROpriétés</h2>
+        <p class="ac-sous">Taille, forme, coque, contenu, couleur : identifier les propriétés des parasites en coproscopie</p>
+      </div>
+      <div class="install" id="install" hidden>
     <div class="install-t"><b>Installer COPROpriétés</b><span id="install-txt">Une icône sur ton écran d'accueil, et l'appli marche sans réseau.</span></div>
     <div class="install-b"><button class="chip primary" id="install-go">Installer</button><button class="chip" id="install-no" aria-label="Plus tard">Plus tard</button></div>
   </div>
+      <button class="ac-principal" id="ac-cle"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h14M6 18h2M7 18v-3M9 11l3 3M8 8l4.5-4.5 4 4L12 12M10.5 9.5l4 4M14 21a5 5 0 0 0 3-9"/></svg>
+        <span><b>Identifier un élément</b><small>Clé de détermination pas à pas</small></span></button>
+      <div class="ac-grille">
+        <button class="ac-tuile" id="ac-list"><b>Fiches</b><small id="ac-nf"></small></button>
+        <button class="ac-tuile" id="ac-quiz-b"><b>Quiz</b><small id="ac-quiz"></small></button>
+        <button class="ac-tuile" id="ac-outils"><b>Outils</b><small>McMaster, minuteurs, protocoles…</small></button>
+        <button class="ac-tuile" id="ac-carnet"><b>Carnet de paillasse</b><small id="ac-car"></small></button>
+      </div>
+      <div class="ac-jour"><div><b id="ac-jour">Cas du jour</b><small id="ac-jour-s"></small></div><button class="chip primary" id="ac-jour-b">Résoudre</button></div>
+      <p class="ac-pied">Laboratoire de parasitologie-mycologie · EnvA<br>Fonctionne hors ligne · <span id="ac-ver"></span></p>
+    </div>
+  </section>
+
   <!-- ─────────── DÉTERMINER ─────────── -->
-  <section id="vue-cle" role="tabpanel" aria-labelledby="tab-cle">
+  <section id="vue-cle" role="tabpanel" aria-labelledby="tab-cle" hidden>
     <div class="countbar" id="countbar">
       <div class="count"><b id="cnt">104</b><span id="cntlbl">éléments compatibles</span></div>
       <button id="see-res" class="cb-btn">Voir</button>
@@ -4249,7 +4291,7 @@ function renderGlossaire(){
 
 /* ─────────── navigation ─────────── */
 const TABS = ["cle","list","quiz","glo","mes"];
-const SUB = {cle:"Clé de détermination", list:"Toutes les fiches", quiz:"Entraînement", glo:"Méthodes & outils", mes:"Mes ajouts"};
+const SUB = {accueil:"Accueil", cle:"Clé de détermination", list:"Toutes les fiches", quiz:"Entraînement", glo:"Méthodes & outils", mes:"Mes ajouts"};
 const TAB_ICON = {
   cle:`<path d="M5 6h14M8 12h8M10.5 18h3"/>`,
   list:`<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>`,
@@ -4269,7 +4311,9 @@ function showTab(k){
     $("#tab-"+j).setAttribute("aria-selected", j===k);
     $("#vue-"+j).hidden = j!==k;
   });
+  $("#vue-accueil").hidden = k!=="accueil";
   $("#top-sub").textContent = SUB[k];
+  if(k==="accueil") accueilRender();
   window.scrollTo(0,0);
 }
 TABS.forEach(k => $("#tab-"+k).onclick = () => showTab(k));
@@ -4999,6 +5043,123 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")) (functi
 })();
 
 document.querySelectorAll("#vue-sw .chip").forEach(b => b.onclick = () => { S.vue = b.dataset.v; try{ localStorage.setItem("copro-vue", S.vue); }catch(_){} render(); });
+
+/* ═══ ÉCRAN D'ACCUEIL : un champ de microscope vivant en fond ═══ */
+function accueilRender(){
+  const set = (id, t) => { const el = $(id); if(el) el.textContent = t; };
+  set("#ac-nf", `${F.length} parasites`);
+  try{ const xp = STATS.xp || 0; set("#ac-quiz", `${GRADES[gradeDe(xp)][0]} · ${xp} pts`); }catch(_){}
+  set("#ac-car", CARNET.length ? `${CARNET.length} lecture${CARNET.length > 1 ? "s" : ""}` : "Mes lectures au microscope");
+  try{ set("#ac-jour", `Cas du jour · ${jourLbl()}`); set("#ac-jour-s", JOUR.date === jourCle() ? (JOUR.ok ? "Résolu aujourd'hui, bravo" : "Fait aujourd'hui, revois la réponse") : "La même question pour tout le monde"); }catch(_){}
+  champDemarrer();
+}
+function accueilBrancher(){
+  $("#ac-cle").onclick = () => showTab("cle");
+  $("#ac-list").onclick = () => showTab("list");
+  $("#ac-quiz-b").onclick = () => showTab("quiz");
+  $("#ac-outils").onclick = () => showTab("glo");
+  $("#ac-carnet").onclick = () => { CN = cnVide(); carnetOuvrir(); };
+  $("#ac-jour-b").onclick = () => { showTab("quiz"); jourOuvrir(); };
+  const br = document.querySelector(".top .brand");
+  if(br){ br.setAttribute("role", "button"); br.setAttribute("tabindex", "0"); br.setAttribute("aria-label", "Retour à l'accueil");
+    br.onclick = () => showTab("accueil"); br.onkeydown = ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); showTab("accueil"); } }; }
+}
+
+/* champ de microscope : œufs et débris colorés qui dérivent lentement */
+const CHAMP = {cv:null, ctx:null, obj:[], raf:0, t0:0, w:0, h:0};
+const CH_FORMES = ["trichure", "ascaride", "strongle", "tenia", "coccidie", "larve", "giardia", "strongle", "coccidie", "bulle", "bulle", "debris", "debris", "debris"];
+function champPalette(){
+  const th = document.documentElement.dataset.theme;
+  if(th === "nuit") return {fond:"#151B22", centre:"rgba(255,244,214,0.10)", bord:"rgba(0,0,0,0.55)", trait:"rgba(233,237,241,0.55)",
+    teintes:["rgba(242,184,75,0.22)", "rgba(150,200,170,0.18)", "rgba(233,237,241,0.10)", "rgba(210,150,90,0.22)"]};
+  if(th === "coloration") return {fond:"#F6F6FA", centre:"rgba(255,255,255,0.9)", bord:"rgba(51,57,127,0.20)", trait:"rgba(51,57,127,0.60)",
+    teintes:["rgba(184,50,94,0.20)", "rgba(51,57,127,0.16)", "rgba(214,170,90,0.26)", "rgba(120,90,180,0.16)"]};
+  return {fond:"#FCFCFB", centre:"rgba(255,250,236,0.95)", bord:"rgba(120,96,60,0.20)", trait:"rgba(110,80,40,0.62)",
+    teintes:["rgba(214,165,80,0.30)", "rgba(160,150,90,0.24)", "rgba(190,120,60,0.24)", "rgba(150,170,140,0.22)"]};
+}
+function champInit(){
+  const cv = $("#ac-champ"); if(!cv) return false;
+  CHAMP.cv = cv; CHAMP.ctx = cv.getContext("2d");
+  if(!CHAMP.obj.length){
+    let s = 12345; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for(let i = 0; i < 38; i++){
+      const f = CH_FORMES[i % CH_FORMES.length];
+      CHAMP.obj.push({f, x:rnd(), y:rnd(), a:rnd() * 6.28, va:(rnd() - 0.5) * 0.05,
+        vx:(rnd() - 0.5) * 0.006, vy:(rnd() - 0.5) * 0.005, k:f === "debris" ? 0.5 + rnd() * 0.6 : f === "bulle" ? 0.4 + rnd() * 0.7 : 0.85 + rnd() * 0.5,
+        c:Math.floor(rnd() * 4), ph:rnd() * 6.28});
+    }
+  }
+  return true;
+}
+function champTaille(){
+  const cv = CHAMP.cv, r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(r.width), h = Math.round(r.height);
+  if(w === CHAMP.w && h === CHAMP.h) return;
+  CHAMP.w = w; CHAMP.h = h; cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
+  CHAMP.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function champForme(c, o, P){
+  c.lineWidth = 1.5; c.strokeStyle = P.trait; c.fillStyle = P.teintes[o.c];
+  const el = (rx, ry) => { c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 6.2832); };
+  const rond = (x, y, r, rempli) => { c.beginPath(); c.arc(x, y, r, 0, 6.2832); if(rempli) c.fill(); c.stroke(); };
+  switch(o.f){
+    case "trichure":
+      c.beginPath(); c.moveTo(-24, 0); c.quadraticCurveTo(-15, -13, 0, -13); c.quadraticCurveTo(15, -13, 24, 0); c.quadraticCurveTo(15, 13, 0, 13); c.quadraticCurveTo(-15, 13, -24, 0); c.closePath(); c.fill(); c.stroke();
+      c.strokeRect(-29, -3.5, 6, 7); c.strokeRect(23, -3.5, 6, 7); break;
+    case "ascaride":
+      c.setLineDash([2, 2.4]); c.lineWidth = 2.6; rond(0, 0, 21, true); c.setLineDash([]); c.lineWidth = 1.3; rond(0, 0, 15); rond(0, 0, 8); break;
+    case "strongle":
+      el(26, 15); c.fill(); c.stroke(); c.lineWidth = 1.1;
+      [[-9, -4], [1, -6], [-4, 5], [7, 4], [13, -3], [-14, 3]].forEach(([x, y]) => rond(x, y, 4.6)); break;
+    case "tenia":
+      rond(0, 0, 18, true); rond(0, 0, 12.5); c.lineWidth = 1;
+      for(let i = 0; i < 12; i++){ const t = i * Math.PI / 6; c.beginPath(); c.moveTo(Math.cos(t) * 12.5, Math.sin(t) * 12.5); c.lineTo(Math.cos(t) * 18, Math.sin(t) * 18); c.stroke(); }
+      break;
+    case "coccidie":
+      el(14, 11); c.fill(); c.stroke(); c.setLineDash([1.6, 1.6]); rond(0, 0, 6); c.setLineDash([]); break;
+    case "giardia":
+      el(12, 8); c.fill(); c.stroke(); c.lineWidth = 1; rond(-4, -1, 2); rond(4, -1, 2);
+      c.beginPath(); c.moveTo(-9, 2); c.lineTo(9, 2); c.stroke(); break;
+    case "larve":
+      c.lineWidth = 2.2; c.lineCap = "round"; c.beginPath(); c.moveTo(-42, 0); c.bezierCurveTo(-26, -15, -10, 13, 6, 0); c.bezierCurveTo(20, -11, 32, -8, 42, -2); c.stroke(); c.lineCap = "butt"; break;
+    case "bulle":
+      c.globalAlpha *= 0.7; rond(0, 0, 9); c.beginPath(); c.arc(-3, -3, 3, 3.6, 5.2); c.stroke(); break;
+    case "debris":
+      c.fillStyle = P.teintes[(o.c + 1) % 4]; c.beginPath(); c.moveTo(-6, -3); c.lineTo(2, -6); c.lineTo(7, 1); c.lineTo(1, 5); c.lineTo(-5, 3); c.closePath(); c.fill(); break;
+  }
+}
+function champDessiner(t){
+  const c = CHAMP.ctx, w = CHAMP.w, h = CHAMP.h, P = champPalette();
+  c.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = Math.min(h * 0.42, w * 0.9), R = Math.max(w, h) * 0.62;
+  const g = c.createRadialGradient(cx, cy, R * 0.15, cx, cy, R);
+  g.addColorStop(0, P.centre); g.addColorStop(0.72, "rgba(0,0,0,0)"); g.addColorStop(1, P.bord);
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  CHAMP.obj.forEach(o => {
+    const x = ((o.x + o.vx * t) % 1 + 1) % 1 * (w + 120) - 60, y = ((o.y + o.vy * t) % 1 + 1) % 1 * (h + 120) - 60;
+    c.save(); c.translate(x, y); c.rotate(o.a + o.va * t + Math.sin(t * 0.4 + o.ph) * 0.05); c.scale(o.k, o.k);
+    c.globalAlpha = 0.62; champForme(c, o, P); c.restore();
+  });
+}
+function champDemarrer(){
+  if(!champInit()) return;
+  cancelAnimationFrame(CHAMP.raf);
+  const calme = document.documentElement.hasAttribute("data-reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let dernier = 0;
+  const pas = now => {
+    if($("#vue-accueil").hidden) return;
+    if(!CHAMP.t0) CHAMP.t0 = now;
+    if(now - dernier > 40){ dernier = now; champTaille(); champDessiner((now - CHAMP.t0) / 1000); }
+    if(!calme) CHAMP.raf = requestAnimationFrame(pas);
+  };
+  requestAnimationFrame(pas);
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
+window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
+
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 79"; }catch(_){}
+accueilBrancher();
+if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 </script>
 </body>
 </html>
