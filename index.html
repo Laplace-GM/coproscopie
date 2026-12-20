@@ -822,7 +822,6 @@ a.chip{text-decoration:none;display:inline-block}
 .ac-jour b{display:block;font-size:15px}.ac-jour small{display:block;font-size:12.5px;color:var(--ink2)}
 .ac-pied{text-align:center;font-size:12px;color:var(--ink2);line-height:1.5;margin:8px 0 0}
 .top .brand[role="button"]{cursor:pointer}
-#vue-quiz::after{content:"";display:block;height:calc(100vh - 260px)}
 
 .ac-ico{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:var(--slate-soft);color:var(--slate);flex:none}
 .ac-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -842,6 +841,39 @@ a.chip{text-decoration:none;display:inline-block}
 .qz-volet[open] summary::before{transform:rotate(90deg)}
 .qz-volet[open]{padding-bottom:10px}
 .qz-volet .qz-tiles{margin-top:2px}
+
+/* menus du quiz et écran de jeu */
+.qz-nav{margin:2px 0 12px;flex-wrap:nowrap}
+.qz-nav .chip{flex:1;justify-content:center;text-align:center;padding:8px 6px;font-size:13.5px}
+.qz-go{display:block;width:100%;margin:14px 0 6px;padding:15px;border:0;border-radius:var(--r-lg);background:var(--slate);color:var(--on);font:inherit;font-size:18px;font-weight:700;letter-spacing:.3px;cursor:pointer}
+.qz-go:active{transform:scale(.98)}
+#qz-m-jouer .qz-lbl{margin-top:8px}
+#qz-m-modes .qz-jeux{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+#qz-m-modes .qz-jour{margin-bottom:0}
+.qz-jeu-bar{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.qz-jeu-bar #qz-ctx{font-size:13px;color:var(--ink2);flex:1;text-align:right}
+/* accueil compact : tout sur un écran de téléphone */
+.accueil{padding:10px 16px 12px;min-height:0}
+.ac-in{gap:9px}
+.ac-tete{padding:2px 4px 0}
+.ac-logo{width:46px;height:46px}
+.ac-titre{font-size:27px;margin:2px 0 2px}
+.ac-sous{font-size:12.5px;line-height:1.4}
+.ac-principal{padding:11px 14px;gap:12px}
+.ac-principal b{font-size:16px}.ac-principal small{font-size:12px}
+.ac-principal .ac-ico{width:38px;height:38px}
+.ac-tuile{min-height:0;padding:9px 11px}
+.ac-tuile .ac-ico{width:32px;height:32px}.ac-tuile .ac-ico svg{width:19px;height:19px}
+.ac-jour{padding:9px 12px}
+.ac-jour .ac-ico{width:32px;height:32px}
+.ac-pied{margin:2px 0 0;font-size:11px}
+@media (max-height:760px){ .ac-logo{display:none} .ac-titre{font-size:24px} }
+
+#qz-m-jouer .seg-plein:not(.seg-cat) button{padding:9px 10px}
+#qz-m-jouer .qz-note-j{margin:4px 0 0;font-size:12.5px;line-height:1.35}
+#qz-m-jouer .qz-reglages{margin-top:10px}
+#qz-m-prog .qz-grade{margin-bottom:12px}
+.accueil{min-height:calc(100vh - 142px);min-height:calc(100dvh - 142px)}
 </style>
 </head>
 <body>
@@ -951,34 +983,21 @@ a.chip{text-decoration:none;display:inline-block}
 
   <!-- ─────────── QUIZ ─────────── -->
   <section id="vue-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
-    <div class="qz-grade" id="qz-grade"></div>
-    <details class="qz-volet" id="qz-prog">
-      <summary>Mes progrès <span class="qz-opt-res">collection, maîtrise, pièges, diplômes</span></summary>
-      <div class="qz-tiles">
-        <button class="qz-tile" id="qz-col"></button>
-        <button class="qz-tile" id="qz-maitrise"></button>
-        <button class="qz-tile" id="qz-pieges"></button>
-        <button class="qz-tile" id="qz-rev" aria-pressed="false"></button>
-        <button class="qz-tile qz-t2" id="qz-dipl"></button>
-      </div>
-    </details>
-    <div class="qz-jour" id="qz-jour"></div>
-    <div class="quiz-set">
+    <div id="qz-menus">
+    <div class="chips qz-nav" id="qz-nav" role="tablist" aria-label="Quiz">
+      <button class="chip" data-q="jouer" aria-pressed="true">Jouer</button>
+      <button class="chip" data-q="modes" aria-pressed="false">Autres modes de jeu</button>
+      <button class="chip" data-q="prog" aria-pressed="false">Mes progrès</button>
+    </div>
+    <div class="quiz-set" id="qz-m-jouer">
       <div class="qz-lbl">Niveau de difficulté</div>
       <div class="qz-niv" id="qz-niv" role="radiogroup" aria-label="Niveau de difficulté"></div>
       <p class="qz-niv-txt" id="qz-niv-txt"></p>
-      <div class="qz-h">Jouer</div>
+      <div class="qz-lbl">Catégorie</div>
       <div class="seg seg-plein seg-cat"><button data-cat="id" aria-pressed="true">Identification</button><button data-cat="labo" aria-pressed="false">Gestes et mots du laboratoire</button></div>
+      <div class="qz-lbl">Partie</div>
       <div class="seg seg-plein"><button id="qz-serie" aria-pressed="true">Série de 10</button><button id="qz-libre" aria-pressed="false">Sans fin</button></div>
       <p class="qz-note qz-note-j">Série de 10 : compte pour les médailles, la collection et les diplômes. Sans fin : entraînement libre, sans récompense.</p>
-      <details class="qz-volet" id="qz-autres">
-        <summary>Autres modes de jeu <span class="qz-opt-res">cas clinique, défi 60 s, duel</span></summary>
-        <div class="qz-jeux">
-          <button class="qz-tile" id="qz-cas"><b>Cas clinique</b><span>de l'animal au compte rendu</span></button>
-          <button class="qz-tile" id="qz-defi"><b>Défi 60 s</b><span></span></button>
-          <button class="qz-tile" id="qz-duel"><b>Duel à deux</b><span>sur le même téléphone</span></button>
-        </div>
-      </details>
       <details class="qz-reglages">
         <summary>Options <span class="qz-opt-res" id="qz-opt-res"></span></summary>
         <div class="qz-lbl">Images</div>
@@ -990,8 +1009,32 @@ a.chip{text-decoration:none;display:inline-block}
         <div class="qz-lbl">Mémoire de révision : les fiches ratées reviennent plus souvent. Elle tient en quelques Ko sur ton téléphone.</div>
         <div class="chips"><button class="chip" id="qz-rev-del">Effacer mon historique</button></div>
       </details>
+      <button class="qz-go" id="qz-go">C'est PARTI !</button>
     </div>
-    <div id="qz-card" class="qz-card"></div>
+    <div id="qz-m-modes" hidden>
+      <div class="qz-jour" id="qz-jour"></div>
+      <div class="qz-jeux">
+        <button class="qz-tile" id="qz-cas"><b>Cas clinique</b><span>de l'animal au compte rendu</span></button>
+        <button class="qz-tile" id="qz-defi"><b>Défi 60 s</b><span></span></button>
+        <button class="qz-tile" id="qz-duel"><b>Duel à deux</b><span>sur le même téléphone</span></button>
+      </div>
+      <p class="qz-note">Ces modes utilisent le niveau de difficulté choisi dans « Jouer ».</p>
+    </div>
+    <div id="qz-m-prog" hidden>
+      <div class="qz-grade" id="qz-grade"></div>
+      <div class="qz-tiles">
+        <button class="qz-tile" id="qz-col"></button>
+        <button class="qz-tile" id="qz-maitrise"></button>
+        <button class="qz-tile" id="qz-pieges"></button>
+        <button class="qz-tile" id="qz-rev" aria-pressed="false"></button>
+        <button class="qz-tile qz-t2" id="qz-dipl"></button>
+      </div>
+    </div>
+    </div>
+    <div id="qz-jeu" hidden>
+      <div class="qz-jeu-bar"><button class="chip" id="qz-retour">← Retour</button><span id="qz-ctx"></span></div>
+      <div id="qz-card" class="qz-card"></div>
+    </div>
   </section>
 
   <!-- ─────────── GLOSSAIRE ─────────── -->
@@ -1953,7 +1996,7 @@ function colOuvrir(niv = QZ.niv){
   const c = $("#qz-card");
   c.querySelectorAll("[data-colniv]").forEach(b => b.onclick = () => colOuvrir(b.dataset.colniv));
   c.querySelectorAll("[data-sheet]").forEach(b => b.onclick = () => openSheet(b.dataset.sheet));
-  $("#col-ret").onclick = () => { qzNext(); window.scrollTo(0, 0); };
+  $("#col-ret").onclick = () => { qzRetour(); };
   window.scrollTo(0, 0);
 }
 
@@ -2096,7 +2139,7 @@ function diplOuvrir(){
     <div class="qz-actions"><button class="chip" id="dp-ret">Retour au quiz</button></div></div>`;
   const nom = $("#dp-nom"); nom.onchange = () => lsSet("copro-prenom", nom.value.trim().slice(0, 30));
   document.querySelectorAll("[data-dv]").forEach(b => b.onclick = () => { lsSet("copro-prenom", nom.value.trim().slice(0, 30)); diplVoir(b.dataset.dv); });
-  $("#dp-ret").onclick = () => { qzNext(); window.scrollTo(0, 0); };
+  $("#dp-ret").onclick = () => { qzRetour(); };
   window.scrollTo(0, 0);
 }
 function diplPoints(g, cx, cy, r, n, rnd, bord){
@@ -2155,7 +2198,7 @@ async function diplVoir(key){
     <div class="qz-actions"><button class="chip primary" id="dp-share">Partager</button>
       <a class="chip" id="dp-dl" download="Diplome COPROprietes ${nom}.png" href="${url}">Enregistrer l'image</a>
       <button class="chip" id="dp-liste">Mes diplômes</button><button class="chip" id="dp-ret">Retour au quiz</button></div></div>`;
-  $("#dp-ret").onclick = () => { qzNext(); window.scrollTo(0, 0); };
+  $("#dp-ret").onclick = () => { qzRetour(); };
   $("#dp-liste").onclick = diplOuvrir;
   $("#dp-share").onclick = async () => {
     try{
@@ -2859,7 +2902,7 @@ function casRender(){
       <div id="qz-fb"></div>${casQuit()}</div>`;
     card.querySelectorAll("[data-c]").forEach(b => b.onclick = () => casCR(+b.dataset.c));
   }
-  const q = $("#cas-quit"); if(q) q.onclick = () => { QZ.mode = null; qzNext(); window.scrollTo(0, 0); };
+  const q = $("#cas-quit"); if(q) q.onclick = () => { QZ.mode = null; qzRetour(); };
 }
 const casQuit = () => `<div class="qz-actions qz-quit"><button class="chip" id="cas-quit">Quitter le cas</button></div>`;
 function casMarque(i, okFn){
@@ -2907,7 +2950,7 @@ function casFin(){
         <button class="chip" onclick="openSheet('${e.id}')">Fiche ${nomCourt(e)}</button>
         <button class="chip" id="cas-r">Retour au quiz</button></div></div>`;
   $("#cas-n").onclick = casNouveau;
-  $("#cas-r").onclick = () => { QZ.mode = null; qzNext(); window.scrollTo(0, 0); };
+  $("#cas-r").onclick = () => { QZ.mode = null; qzRetour(); };
 }
 
 /* ═══ DÉFI 60 SECONDES ═══ */
@@ -2947,7 +2990,7 @@ function defiFin(){
       <p class="qz-hint">${rec ? "Nouveau record pour ce niveau !" : `Ton record à ce niveau : ${ancien} pts.`} 3 points par bonne réponse, de 1 à 5 en mise au point ; une erreur coûte 3 secondes.</p>
       <div class="qz-actions"><button class="chip primary" id="df-re">Rejouer</button><button class="chip" id="df-ret">Retour au quiz</button></div></div>`;
   $("#df-re").onclick = defiStart;
-  $("#df-ret").onclick = () => { qzNext(); window.scrollTo(0, 0); };
+  $("#df-ret").onclick = () => { qzRetour(); };
 }
 
 /* ═══ DUEL À DEUX, sur le même téléphone ═══ */
@@ -2967,7 +3010,7 @@ function duelOuvrir(){
     lsSet("copro-duel-noms", [n1, n2]);
     duelStart(n1 || "Joueur 1", n2 || "Joueur 2");
   };
-  $("#du-ret").onclick = () => { qzNext(); window.scrollTo(0, 0); };
+  $("#du-ret").onclick = () => { qzRetour(); };
   window.scrollTo(0, 0);
 }
 function duelStart(n1, n2){
@@ -3017,7 +3060,7 @@ function duelFin(){
       <div class="du-res">${[0, 1].map(j => `<div class="${j === g ? "win" : ""}"><span>${esc(D.noms[j])}</span><b>${D.sc[j]} pts</b><small>${D.ok[j]} / ${DUEL_N} justes</small></div>`).join("")}</div>
       <div class="qz-actions"><button class="chip primary" id="du-rev">Revanche</button><button class="chip" id="du-ret">Retour au quiz</button></div></div>`;
   $("#du-rev").onclick = () => duelStart(D.noms[1], D.noms[0]);
-  $("#du-ret").onclick = () => { qzNext(); window.scrollTo(0, 0); };
+  $("#du-ret").onclick = () => { qzRetour(); };
 }
 
 /* ═══ CARTE DE MAÎTRISE : les types morphologiques ═══ */
@@ -3046,7 +3089,7 @@ function maitriseOuvrir(){
         return `<button class="mt-it mt${m.n}" data-t="${i}"><b>${esc(t)}</b><small>${m.v ? `${Math.round(m.p * 100)} % sur ${m.v}` : "pas encore vu"}</small></button>`; }).join("")}</div>
       <div class="qz-actions"><button class="chip" id="mt-ret">Retour au quiz</button></div></div>`;
   document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { QZ.typeFiltre = TYPES_M[+b.dataset.t]; QZ.piege = null; qzNext(); window.scrollTo(0, 0); });
-  $("#mt-ret").onclick = () => { qzNext(); window.scrollTo(0, 0); };
+  $("#mt-ret").onclick = () => { qzRetour(); };
   window.scrollTo(0, 0);
 }
 
@@ -3680,7 +3723,7 @@ function lameVerifier(){
       <button class="chip primary" id="qz-next">${fin ? "Voir le bilan" : "Question suivante"}</button>
       <button class="chip" onclick="openSheet('${Q.e.id}')">Fiche <i>${esc(Q.e.nom)}</i></button>
     </div>`;
-  $("#qz-next").onclick = () => { qzNext(); qzVersCarte(); };
+  $("#qz-next").onclick = () => { qzNext(); window.scrollTo(0, 0); };
   qzScore();
 }
 window.lameVerifier = lameVerifier;
@@ -3760,7 +3803,7 @@ function qzAfficher(Q){
   card.querySelectorAll(".qz-img[data-zoom]").forEach(d => d.onclick = () => openLightbox(d.dataset.zoom, ""));
   const ba = $("#qz-aide"); if(ba) ba.onclick = () => { ba.nextElementSibling.hidden = false; ba.remove(); };
   const bq = $("#pg-quit"); if(bq) bq.onclick = piegeQuitter;
-  const bm = $("#md-quit"); if(bm) bm.onclick = () => { QZ.mode = null; qzNext(); window.scrollTo(0, 0); };
+  const bm = $("#md-quit"); if(bm) bm.onclick = () => { QZ.mode = null; qzRetour(); };
   const bt = $("#tf-quit"); if(bt) bt.onclick = () => { QZ.typeFiltre = null; maitriseOuvrir(); };
   if(Q.fmt === "mise") mpInit(Q);
   if(Q.kind === "assoc") assocInit(Q);
@@ -3837,7 +3880,7 @@ function qzAnswer(i){
       <button class="chip primary" id="qz-next">${retour ? "Retour au quiz" : fin ? "Voir le bilan" : "Question suivante"}</button>
       ${fiches.map(f => `<button class="chip" onclick="openSheet('${f.id}')">Fiche <i>${esc(f.nom)}</i></button>`).join("")}
     </div>`;
-  $("#qz-next").onclick = () => { qzNext(); qzVersCarte(); };
+  $("#qz-next").onclick = () => { qzNext(); window.scrollTo(0, 0); };
   if(QZ.mode === "defi"){
     const t = $("#df-t"); const hd = document.querySelector("#qz-card .qz-fmt span"); if(hd) hd.innerHTML = hd.innerHTML.replace(/ · \d+ pts$/, ` · ${QZ.defi.pts} pts`);
     $("#qz-next").textContent = "Suivante";
@@ -5077,7 +5120,7 @@ function accueilBrancher(){
   $("#ac-quiz-b").onclick = () => showTab("quiz");
   $("#ac-outils").onclick = () => showTab("glo");
   $("#ac-carnet").onclick = () => { CN = cnVide(); carnetOuvrir(); };
-  $("#ac-jour-b").onclick = () => { showTab("quiz"); jourOuvrir(); };
+  $("#ac-jour-b").onclick = () => { showTab("quiz"); jourOuvrir(); qzOuvrirJeu("Cas du jour"); };
   const br = document.querySelector(".top .brand");
   if(br){ br.setAttribute("role", "button"); br.setAttribute("tabindex", "0"); br.setAttribute("aria-label", "Retour à l'accueil");
     br.onclick = () => showTab("accueil"); br.onkeydown = ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); showTab("accueil"); } }; }
@@ -5175,9 +5218,43 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 97"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 98"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
+
+/* ═══ QUIZ : menus (Jouer, Autres modes, Mes progrès) et écran de jeu séparé ═══ */
+let QZ_MENU = "jouer";
+function qzMenu(k){
+  QZ_MENU = k;
+  document.querySelectorAll("#qz-nav [data-q]").forEach(b => b.setAttribute("aria-pressed", b.dataset.q === k));
+  ["jouer", "modes", "prog"].forEach(m => { $("#qz-m-" + m).hidden = m !== k; });
+}
+function qzCtxTxt(){
+  return `${QZ.cat === "labo" ? "Gestes et mots du labo" : "Identification"} · ${NV().lbl} · ${QZ.serie ? "série de 10" : "sans fin"}`;
+}
+function qzOuvrirJeu(lbl){
+  $("#qz-menus").hidden = true; $("#qz-jeu").hidden = false;
+  $("#qz-ctx").textContent = lbl || qzCtxTxt();
+  window.scrollTo(0, 0);
+}
+function qzRetour(){
+  clearInterval(QZ.defiT); QZ.mode = null; QZ.piege = null; QZ.typeFiltre = null; qzVue(false);
+  $("#qz-jeu").hidden = true; $("#qz-menus").hidden = false;
+  try{ qzNivRender(); colChip(); defiChip(); jourRender(); }catch(_){}
+  qzMenu(QZ_MENU); window.scrollTo(0, 0);
+}
+(function qzMenusBrancher(){
+  document.querySelectorAll("#qz-nav [data-q]").forEach(b => b.onclick = () => qzMenu(b.dataset.q));
+  $("#qz-go").onclick = () => { QZ.piege = null; QZ.typeFiltre = null; QZ.mode = null; QZ.res = []; QZ.ok = 0; QZ.n = 0; qzNext(); qzOuvrirJeu(); };
+  $("#qz-retour").onclick = qzRetour;
+  const noms = {"qz-cas":"Cas clinique", "qz-defi":"Défi 60 s", "qz-duel":"Duel à deux", "qz-col":"Ma collection", "qz-maitrise":"Carte de maîtrise",
+    "qz-pieges":"Mes pièges", "qz-rev":"Mes erreurs", "qz-dipl":"Diplômes et succès"};
+  ["#qz-m-modes", "#qz-m-prog"].forEach(sel => $(sel).addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if(!b) return;
+    const lbl = noms[b.id] || (b.closest("#qz-jour") ? "Cas du jour" : null);
+    if(lbl) setTimeout(() => qzOuvrirJeu(lbl), 0);
+  }));
+})();
 </script>
 </body>
 </html>
