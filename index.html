@@ -1784,13 +1784,10 @@ function renderList(){
 const QFMT = {
   photo:    "Photo → nom",
   nom:      "Nom → photo",
-  enquete:  "Enquête",
   indices:  "Indices progressifs",
   intrus:   "Intrus",
   paire:    "Paires confondues",
-  critere:  "Quel critère ?",
-  lame:     "Lame : repérer",
-  lameid:   "Lame : identifier",
+
   mise:     "Mise au point",
   vf:       "Vrai ou faux",
   depart:   "Le bon critère",
@@ -1815,15 +1812,17 @@ const shuffle = (a, rnd = Math.random) => { for(let i=a.length-1;i>0;i--){ const
 const pick = a => a[Math.floor(Math.random()*a.length)];
 
 /* ═══ NIVEAUX DE DIFFICULTÉ : grand groupe → type → genre → espèce ═══ */
+/* poids des types de questions, en pourcentage (la somme fait 100) */
+const POIDS = o => Object.entries(o).flatMap(([k, n]) => Array(n).fill(k));
 const NIVEAUX = {
   decouverte:{lbl:"Découverte", r:0, n:3, aide:"auto", courant:true,
-    fmts:["photo","nom","intrus","lame","lameid","vf","assoc","intrusl"]},
+    fmts:POIDS({photo:28, nom:28, intrus:11, vf:11, assoc:11, intrusl:11})},
   debutant:{lbl:"Débutant", r:1, n:3, aide:"auto", courant:true,
-    fmts:["photo","nom","intrus","lame","lameid","enquete","mise","vf","assoc","intrusl","depart"]},
+    fmts:POIDS({photo:20, nom:20, indices:8, intrus:10, vf:10, assoc:10, depart:8, intrusl:9, mise:5})},
   confirme:{lbl:"Confirmé", r:2, n:4, aide:"bouton",
-    fmts:["photo","nom","enquete","indices","intrus","paire","critere","lame","lameid","mise","vf","depart","assoc","intrusl","erreurid"]},
+    fmts:POIDS({photo:18, nom:18, indices:8, paire:8, intrus:7, depart:7, vf:7, assoc:7, intrusl:7, erreurid:8, mise:5})},
   expert:{lbl:"Expert", r:3, n:4, aide:"aucune",
-    fmts:["photo","nom","enquete","enquete","indices","indices","intrus","paire","paire","critere","lame","lameid","lameid","mise","mise","vf","depart","depart","assoc","intrusl","erreurid","erreurid"]}
+    fmts:POIDS({photo:16, nom:16, indices:8, paire:8, erreurid:10, depart:7, intrus:8, vf:8, assoc:8, intrusl:6, mise:5})}
 };
 const NIV_TXT = {
   decouverte:"Réponds par le grand groupe : nématode, cestode, trématode, protozoaire ou pseudoparasite. Parasites courants, 3 choix, indice affiché.",
@@ -1834,7 +1833,7 @@ const NIV_TXT = {
 const NIV_ORDRE = Object.keys(NIVEAUX);
 const RANG_ART = ["le grand groupe","le type","le genre","l'espèce"];
 const RANG_NOM = ["groupe","type","genre","espèce"];
-const RANG_FMTS = ["photo","enquete","indices","lameid","jour","mise","vf","assoc"];
+const RANG_FMTS = ["photo","enquete","indices","jour","mise","vf","assoc"];
 QZ.niv = NIVEAUX[lsGet("copro-niv")] ? lsGet("copro-niv") : "confirme";
 const NV = () => NIVEAUX[QZ.niv];
 /* médailles, diplômes et records sont tenus séparément pour chaque catégorie */
@@ -2951,7 +2950,7 @@ function defiFin(){
 }
 
 /* ═══ DUEL À DEUX, sur le même téléphone ═══ */
-const DUEL_FMTS = ["photo","nom","enquete","intrus","mise","paire","critere","lameid","vf","depart","assoc","intrusl","mcm","ordre","reglage","glossaire","analyse","materiel","etape","erreur"];
+const DUEL_FMTS = ["photo","nom","intrus","mise","paire","vf","depart","assoc","intrusl","mcm","ordre","reglage","glossaire","analyse","materiel","etape","erreur"];
 const DUEL_N = 10;
 function duelOuvrir(){
   qzVue(true);
@@ -3111,7 +3110,13 @@ Object.assign(window, {casOuvrir, defiStart, duelOuvrir, maitriseOuvrir});
 /* ═══ CATÉGORIES DE QUESTIONS ═══ */
 const LABO_FMTS = ["mcm","ordre","reglage","glossaire","analyse","materiel","etape","erreur","erreurlabo","trous"];
 QZ.cat = lsGet("copro-cat") === "labo" ? "labo" : "id";
-const fmtsActifs = () => QZ.cat === "labo" ? LABO_FMTS : NV().fmts;
+/* labo : d'abord les mots et le matériel, puis le calcul, les erreurs et les protocoles */
+const LABO_NIV = {
+  decouverte:POIDS({glossaire:25, materiel:20, analyse:20, ordre:15, trous:10, reglage:10}),
+  debutant:POIDS({glossaire:15, materiel:13, analyse:15, ordre:15, trous:14, reglage:13, erreur:7, mcm:8}),
+  confirme:POIDS({glossaire:8, materiel:8, analyse:8, ordre:10, trous:12, reglage:10, mcm:10, etape:10, erreur:12, erreurlabo:12}),
+  expert:POIDS({glossaire:5, materiel:5, analyse:6, ordre:10, trous:12, reglage:10, mcm:10, etape:12, erreur:14, erreurlabo:16})};
+const fmtsActifs = () => QZ.cat === "labo" ? LABO_NIV[QZ.niv] : NV().fmts;
 function qzCat(c){
   QZ.cat = c === "labo" ? "labo" : "id"; lsSet("copro-cat", QZ.cat);
   document.querySelectorAll("[data-cat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === QZ.cat));
@@ -3120,9 +3125,9 @@ function qzCat(c){
 }
 const nlChoix = () => NV().n;
 const LABO_TXT = {
-  decouverte:"Gestes et mots du laboratoire, les bases : quelle analyse, solutions, McMaster standard, glossaire. 3 choix.",
-  debutant:"Gestes et mots du laboratoire : réglages courants, McMaster standard, protocoles en 4 étapes. 3 choix.",
-  confirme:"Gestes et mots du laboratoire : tous les réglages, McMaster avec prises d'essai variables, erreurs de manip. 4 choix.",
+  decouverte:"Les bases : les mots du labo, le matériel, quelle analyse pour quel parasite, protocoles en 3 étapes, un mot à retrouver. 3 choix.",
+  debutant:"Les mots et les gestes courants : réglages du microscope, protocoles en 4 étapes, un mot à retrouver, calcul McMaster standard (5 g dans 75 mL), premières erreurs de manip. 3 choix.",
+  confirme:"On passe à la pratique : calcul McMaster avec prises d'essai variables, toutes les erreurs de manip, de quel protocole vient une étape, deux mots à retrouver. 4 choix.",
   expert:"Gestes et mots du laboratoire, niveau expert : détails des protocoles (IFD, densités…), McMaster à l'envers, protocoles en 5 étapes. 4 choix."};
 
 /* ═══ IDENTIFICATION : vrai ou faux ═══ */
@@ -3221,59 +3226,36 @@ QB.intrusl = vis => {
 /* McMaster : facteur = volume total / (volume lu × masse de fèces) */
 const MCM_PRISES = [[5,75],[2,60],[4,60],[3,90],[2,30],[5,150],[1,30],[3,45],[4,30]];
 function mcmVariante(){
+  /* texte seul : ce que tu as compté, la masse de fèces et le volume de solution dense. En Expert, le volume lu n'est pas rappelé. */
   const nv = NV().r; let grilles = Math.random() < 0.5, vl = grilles ? 0.3 : 1;
   let [m, V] = nv >= 2 ? pick(MCM_PRISES) : [5, 75];
   if(!Number.isInteger(+(V / (vl * m)).toFixed(6))){ grilles = true; vl = 0.3; }
-  const f = Math.round(V / (vl * m)), lect = grilles ? "des 2 grilles (0,15 mL × 2)" : "des 2 chambres entières (0,5 mL × 2)";
-  const n = 2 + Math.floor(Math.random() * 11), bon = n * f;
-  const formule = `Facteur = volume total ÷ (volume lu × masse) = ${V} ÷ (${grilles ? "0,3" : "1"} × ${m}) = ${f}.`;
-  if(nv >= 3 && Math.random() < 0.5){
-    const opts = [n]; [n + 1, n - 1, Math.round(bon / (grilles ? 15 : 50)), n + 2].forEach(v => { if(v > 0 && opts.length < 4 && !opts.includes(v)) opts.push(v); });
-    return {e:null, kind:"texte", q:`McMaster : ${m} g de fèces complétés à ${V} mL, lecture ${lect}. Le résultat est de ${fmtNum(bon)} OPG : combien d'œufs a-t-on comptés ?`,
-      opts:shuffle(opts).map(v => ({html:`${v} œuf${v > 1 ? "s" : ""}`, ok:v === n})), why:() => `${formule} ${fmtNum(bon)} ÷ ${f} = ${n} œufs.`};
+  const f = Math.round(V / (vl * m));
+  const el = Math.random() < 0.7 ? {s:"œuf", p:"œufs", u:"OPG"} : {s:"ookyste", p:"ookystes", u:"OoPG"};
+  /* nombre compté tiré sur une échelle logarithmique : de 1 à 1500 dans les grilles, de 1 à 200 sur les chambres entières (charge faible) */
+  const logN = max => Math.max(1, Math.round(Math.exp(Math.random() * Math.log(max))));
+  const n = grilles ? logN(1500) : logN(200), bon = n * f;
+  const nom = k => `${fmtNum(k)} ${k > 1 ? el.p : el.s}`;
+  const ou = grilles ? (nv >= 3 ? "dans les 2 grilles" : "dans les 2 grilles (0,15 mL chacune)") : (nv >= 3 ? "sur l'ensemble des 2 chambres" : "sur l'ensemble des 2 chambres (0,5 mL chacune)");
+  const prise = `${m} g de fèces complétés à ${V} mL de solution dense`;
+  const formule = `Volume lu = ${grilles ? "2 × 0,15 = 0,3 mL" : "2 × 0,5 = 1 mL"}. Facteur = volume total ÷ (volume lu × masse) = ${V} ÷ (${grilles ? "0,3" : "1"} × ${m}) = ${f}.`;
+  if(nv >= 3 && Math.random() < 0.4){
+    const opts = [n]; [n * 2, Math.round(n / 2), n + 1, n - 1, n + 2].forEach(v => { if(v > 0 && opts.length < 4 && !opts.includes(v)) opts.push(v); });
+    return {e:null, kind:"texte", q:`McMaster : ${prise}. Le résultat rendu est de ${fmtNum(bon)} ${el.u}. Combien d'${el.p} avait-on comptés ${ou} ?`,
+      opts:shuffle(opts).map(v => ({html:nom(v), ok:v === n})), why:() => `${formule} ${fmtNum(bon)} ÷ ${f} = ${nom(n)}.`};
   }
-  const autreF = Math.round(V / ((grilles ? 1 : 0.3) * m)), cand = [n * autreF, n * (grilles ? 50 : 15), (n + 1) * f, Math.max(1, n - 1) * f, n * f * 2];
-  const opts = [bon]; cand.forEach(v => { if(opts.length < 4 && !opts.includes(v)) opts.push(v); });
-  return {e:null, kind:"texte", q:`McMaster : ${m === 5 && V === 75 ? "prise d'essai standard (5 g dans 75 mL)" : (m < 5 ? `tu n'as que ${m} g de fèces, complétés à ${V} mL` : `${m} g de fèces complétés à ${V} mL`)}. Lecture ${lect} : ${n} œufs comptés. Combien d'OPG ?`,
-    opts:shuffle(opts).map(v => ({html:`${fmtNum(v)} OPG`, ok:v === bon})), why:() => `${formule} ${n} × ${f} = ${fmtNum(bon)} OPG.`};
+  /* fausses réponses = erreurs classiques : une seule chambre, oubli de la masse, mauvais volume lu, facteur standard appliqué */
+  const autreF = Math.round(V / ((grilles ? 1 : 0.3) * m));
+  const cand = [bon * 2, Math.round(n * V / vl), n * autreF, n * (grilles ? 50 : 15), (n + 1) * f, Math.max(1, n - 1) * f];
+  const opts = [bon]; shuffle(cand.slice(0, 4)).concat(cand.slice(4)).forEach(v => { if(opts.length < nlChoix() && v > 0 && !opts.includes(v)) opts.push(v); });
+  return {e:null, kind:"texte", q:`McMaster : ${prise}. Tu as compté ${nom(n)} ${ou}. Combien d'${el.p} par gramme ?`,
+    opts:shuffle(opts).map(v => ({html:`${fmtNum(v)} ${el.u}`, ok:v === bon})), why:() => `${formule} ${n} × ${f} = ${fmtNum(bon)} ${el.u}.`};
 }
 const opgRecent = () => (QZ.serie && !QZ.mode ? QZ.res : (QZ.hist || []).slice(-9)).some(r => r.opg);
 QB.mcm = () => {
   if(opgRecent()) return null;
-  if(NV().r >= 2 && Math.random() < 0.6) return Object.assign(mcmVariante(), {opg:true});
-  const grilles = Math.random() < 0.6, f = grilles ? 50 : 15;
-  const n = grilles ? 3 + Math.floor(Math.random() * 12) : 2 + Math.floor(Math.random() * 11);
-  const dehors = grilles ? 2 + Math.floor(Math.random() * 5) : 0;
-  /* deux chambres, chacune avec sa grille de 6 colonnes au centre */
-  const ch = [{x:12, y:14}, {x:12, y:142}], W = 336, H = 112, gx = 78, gw = 180;
-  const oeufs = [], place = (dansGrille) => {
-    for(let t = 0; t < 200; t++){
-      const c = ch[Math.floor(Math.random() * 2)];
-      const x = dansGrille ? c.x + gx + 8 + Math.random() * (gw - 16) : c.x + 10 + Math.random() * (W - 20);
-      const y = c.y + 10 + Math.random() * (H - 20);
-      const inG = x > c.x + gx + 4 && x < c.x + gx + gw - 4;
-      if(!dansGrille && grilles && inG) continue;
-      if(oeufs.some(o => Math.hypot(o.x - x, o.y - y) < 16)) continue;
-      oeufs.push({x, y, a:Math.random() * 180}); return;
-    }
-  };
-  for(let i = 0; i < n; i++) place(grilles);
-  for(let i = 0; i < dehors; i++) place(false);
-  const svg = `<svg class="mcm" viewBox="0 0 360 268" role="img" aria-label="Cellule de McMaster avec des œufs à compter">
-    <rect x="2" y="2" width="356" height="264" rx="10" class="mcm-l"/>
-    ${ch.map(c => `<rect x="${c.x}" y="${c.y}" width="${W}" height="${H}" rx="6" class="mcm-c"/>
-      ${[0,1,2,3,4,5,6].map(k => `<line x1="${c.x + gx + k * gw / 6}" y1="${c.y}" x2="${c.x + gx + k * gw / 6}" y2="${c.y + H}" class="mcm-g${k === 0 || k === 6 ? " b" : ""}"/>`).join("")}`).join("")}
-    ${oeufs.map(o => `<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.a.toFixed(0)})"><ellipse rx="7.5" ry="4.6" class="mcm-o"/><ellipse rx="4.6" ry="2.6" class="mcm-m"/></g>`).join("")}
-  </svg>`;
-  const bon = n * f, cand = [n * (grilles ? 15 : 50), (n + 1) * f, Math.max(1, n - 1) * f, (n + dehors) * f, n * 100, n * 5];
-  const opts = [bon]; cand.forEach(v => { if(opts.length < 4 && !opts.includes(v)) opts.push(v); });
-  return {opg:true, e:null, q:grilles ? "McMaster, lecture des 2 grilles (charge forte, 0,15 mL × 2). Compte les œufs <b>dans les grilles</b> des deux chambres : combien d'OPG ?"
-      : "McMaster, lecture des 2 chambres entières (charge faible, 0,5 mL × 2). Compte tous les œufs des deux chambres : combien d'OPG ?",
-    media:`<div class="mcm-w" data-zoom="1">${svg}</div>`, kind:"texte",
-    opts:shuffle(opts).map(v => ({html:`${fmtNum(v)} OPG`, ok:v === bon})),
-    why:() => `${n} œuf${n > 1 ? "s" : ""} ${grilles ? "dans les grilles" : "dans les chambres"} × ${f} = ${fmtNum(bon)} OPG.${dehors ? ` Les ${dehors} œufs hors des grilles ne se comptent pas.` : ""}`};
+  return Object.assign(mcmVariante(), {opg:true});
 };
-
 /* ═══ GESTES DU LABO : remettre le protocole dans l'ordre ═══ */
 QB.ordre = () => {
   const blocs = [];
@@ -3461,8 +3443,13 @@ const ERREURS = [
   ["Test de Knott : tu prends du formol à 10 % au lieu de 2 %.", "Les hématies sont fixées au lieu d'être lysées : le culot est illisible.", ["Les microfilaires sont mieux colorées.", "Les microfilaires se multiplient.", "Aucune conséquence."], "Formol à 2 % : il lyse les hématies et fixe les microfilaires (Zajac et al.)."],
   ["Tu mesures un œuf au ×40 avec le facteur noté pour le ×10.", "La taille calculée est fausse : chaque objectif a son propre facteur.", ["La taille est juste, le facteur ne change pas.", "L'œuf paraît simplement plus net.", "Aucune conséquence."], "Utiliser le facteur de l'objectif en cours (Zajac et al.)."]
 ];
+/* erreurs évidentes, pour le niveau Débutant */
+const ERR_FACILES = ["Des bulles restent dans la chambre", "Tu lis la cellule de McMaster dès", "Baermann : tu lis le liquide au bout de 2 heures",
+  "Sédimentation : tu agites le tube d'éther", "Sédimentation : après la centrifugation, tu gardes le surnageant", "Tu congèles le prélèvement",
+  "Tu lis une flottation sans lamelle", "Tu lis la lamelle sans toucher", "Tu balaies la lamelle au hasard"];
 QB.erreur = () => {
-  const [sit, bon, faux, regle] = pick(ERREURS);
+  const L = NV().r < 2 ? ERREURS.filter(x => ERR_FACILES.some(p => x[0].startsWith(p))) : ERREURS;
+  const [sit, bon, faux, regle] = pick(L.length ? L : ERREURS);
   return {e:null, kind:"texte", q:`Erreur de manip : ${esc(sit)} Quelle conséquence ?`,
     opts:shuffle([{html:esc(bon), ok:true}, ...shuffle(faux.slice()).slice(0, nlChoix() - 1).map(t => ({html:esc(t), ok:false}))]),
     why:() => `La règle : ${esc(regle)}`};
@@ -5187,7 +5174,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 84"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 90"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 </script>
