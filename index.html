@@ -962,6 +962,9 @@ a.chip{text-decoration:none;display:inline-block}
 [data-theme="coloration"] .ac-grille .ac-tuile:nth-child(3) .ac-ico{background:#F1E6F8;color:#7A3A8F}
 [data-theme="coloration"] .ac-grille .ac-tuile:nth-child(4) .ac-ico{background:#FBF0DE;color:#A9670F}
 [data-theme="coloration"] .chip[aria-pressed="true"],[data-theme="coloration"] .seg button[aria-pressed="true"]{background:linear-gradient(100deg,#7A3A8F,#B8325E);border-color:transparent}
+[data-theme="atlas"] .qz-card,[data-theme="atlas"] .panel{border-radius:0}
+.qz-prelev{display:inline-block;margin:2px 0 8px;padding:3px 10px;border:1px solid var(--line);border-radius:var(--r-pill);font-size:13.5px;color:var(--ink2);background:var(--bg)}
+.as-p{position:relative}.as-prelev{position:absolute;left:4px;right:4px;bottom:4px;font-size:11px;line-height:1.2;padding:2px 4px;background:rgba(255,255,255,.88);color:#222;border-radius:4px;text-align:center}
 </style>
 </head>
 <body>
@@ -1968,7 +1971,7 @@ const NIV_TXT = {
   decouverte:"Réponds par le grand groupe : nématode, cestode, trématode, protozoaire ou pseudoparasite. Parasites courants, 3 choix, indice affiché.",
   debutant:"Réponds par le type (œuf d'ascaride, ookyste d'<i>Eimeria</i>…). Parasites courants, 3 choix, indice affiché.",
   confirme:"Réponds par le genre. Toutes les fiches, 4 choix, indice sur demande.",
-  expert:"Réponds par l'espèce, quand le microscope le permet. Pièges fins, aucun indice."
+  expert:"Réponds par l'espèce, pour toutes les fiches : l'expert connaît les caractères fins, la taille et l'hôte de chaque parasite. Pièges fins, aucun indice."
 };
 const NIV_ORDRE = Object.keys(NIVEAUX);
 const RANG_ART = ["le grand groupe","le type","le genre","l'espèce"];
@@ -1982,7 +1985,10 @@ const ckNiv = k => k.replace(/^labo-/, ""), ckCat = k => k.startsWith("labo-") ?
 const CAP = {type:1, genre:2, espece:3};
 /* jusqu'où le microscope permet d'aller pour cette fiche */
 const capR = e => e.groupe === "pseudoparasite" ? 3 : (CAP[e.niveau] ?? 3);
-const rangDe = e => Math.min(NV().r, capR(e));
+/* au quiz, le niveau Expert va jusqu'à l'espèce pour toutes les fiches (connaissance encyclopédique) ;
+   le Cas du jour et les Cas cliniques gardent la limite réelle du microscope (QZ.micro) */
+const capQ = e => (NV().r >= 3 && !QZ.micro) ? 3 : capR(e);
+const rangDe = e => Math.min(NV().r, capQ(e));
 const GRAND = {nematode:"Nématode", larve:"Nématode", cestode:"Cestode", trematode:"Trématode", protozoaire:"Protozoaire",
   acanthocephale:"Acanthocéphale", pseudoparasite:"Pseudoparasite / artéfact"};
 const GENRE_LBL = {Cystoisospora:"Cystoisospora (syn. Isospora)", Paramphistomum:"Paramphistomum / Calicophoron"};
@@ -1993,8 +1999,8 @@ function cle(e, r){
   if(r <= 0) return {k:"g:" + GRAND[e.groupe], html:`<span>${esc(GRAND[e.groupe])}</span>`};
   if(e.groupe === "pseudoparasite") return r === 1 ? {k:"g:" + GRAND.pseudoparasite, html:`<span>${esc(GRAND.pseudoparasite)}</span>`}
     : {k:"e:" + e.id, html:nomHtml(e)};
-  if(r === 1 || capR(e) <= 1) return {k:"t:" + e.type_morpho, html:`<span>${esc(e.type_morpho)}</span>`};
-  if(r === 2 || capR(e) === 2){ const g = genreDe(e); return {k:"n:" + g, html:`<span class="latin">${esc(GENRE_LBL[g] || g)}</span>`}; }
+  if(r === 1 || capQ(e) <= 1) return {k:"t:" + e.type_morpho, html:`<span>${esc(e.type_morpho)}</span>`};
+  if(r === 2 || capQ(e) === 2){ const g = genreDe(e); return {k:"n:" + g, html:`<span class="latin">${esc(GENRE_LBL[g] || g)}</span>`}; }
   return {k:"e:" + e.id, html:nomHtml(e)};
 }
 const qzNomRep = (e, r) => { const c = cle(e, r); return c.k === "e:" + e.id ? c.html : `${c.html} · ${nomHtml(e)}`; };
@@ -2002,7 +2008,10 @@ const qzNivTxt = e => e.niveau ? `<div class="qz-nivf">Au microscope, on va jusq
 /* fausses réponses de même rang que la bonne, plus ou moins proches selon le niveau */
 function qzChoix(e, n, ok = () => true, rnd = Math.random, tous = false){
   const r = rangDe(e), nv = NV(), out = [], vus = new Set([cle(e, r).k]);
-  const garde = x => x && x.id !== e.id && ok(x) && capR(x) >= r && (tous || !isHidden(x.id));
+  /* à l'espèce, on n'oppose pas deux espèces que personne ne sépare au microscope (œufs de taeniidés…) */
+  const INDISC = /indiscernable|strictement identique|aucun critère|aucune distinction/i;
+  const indisc = x => r >= 3 && [...e.confusions.filter(c => c.avec === x.id), ...x.confusions.filter(c => c.avec === e.id)].some(c => INDISC.test(c.critere || ""));
+  const garde = x => x && x.id !== e.id && ok(x) && capQ(x) >= r && (tous || !isHidden(x.id)) && !indisc(x);
   const vis = F.filter(garde);
   const txtC = c => c.html.replace(/<[^>]+>/g, "").toLowerCase();
   const vusTxt = [txtC(cle(e, r))];
@@ -2015,11 +2024,17 @@ function qzChoix(e, n, ok = () => true, rnd = Math.random, tous = false){
   if(r === 0) sh(vis.slice()).forEach(add);
   else if(nv.r === 1){ sh(vis.filter(x => x.groupe !== e.groupe || !qzOverlap(x, e))).forEach(add); sh(vis.slice()).forEach(add); }
   else {
-    sh(e.confusions.filter(c => c.lien).map(c => byId[c.avec]).filter(Boolean)).forEach(add);
-    if(nv.r === 3) sh(vis.filter(x => x.type_morpho && x.type_morpho === e.type_morpho)).forEach(add);
-    sh(vis.filter(x => x.groupe === e.groupe && qzOverlap(x, e))).forEach(add);
-    sh(vis.filter(x => x.groupe === e.groupe)).forEach(add);
-    sh(vis.slice()).forEach(add);
+    /* l'animal prélevé est affiché : on cherche d'abord des fausses réponses possibles chez les mêmes hôtes,
+       pour que l'animal aide sans donner la réponse à lui seul */
+    const memeHote = x => x.groupe === "pseudoparasite" || e.groupe === "pseudoparasite" || (x.hote_groupe || []).some(h => (e.hote_groupe || []).includes(h));
+    [memeHote, () => true].forEach(f => {
+      sh(e.confusions.filter(c => c.lien).map(c => byId[c.avec]).filter(x => x && f(x))).forEach(add);
+      if(nv.r === 3) sh(vis.filter(x => f(x) && x.type_morpho && x.type_morpho === e.type_morpho)).forEach(add);
+      sh(vis.filter(x => f(x) && x.groupe === e.groupe && qzOverlap(x, e))).forEach(add);
+      sh(vis.filter(x => f(x) && x.groupe === e.groupe)).forEach(add);
+      if(f === memeHote) return;
+      sh(vis.slice()).forEach(add);
+    });
   }
   return out;
 }
@@ -2140,6 +2155,24 @@ function piegesOuvrir(){
   $("#pg-ret").onclick = () => { QZ.piege = null; qzRetour(); };
   window.scrollTo(0, 0);
 }
+/* Mes erreurs : un sas avant la révision, comme pour Mes pièges. La révision s'arrête dès qu'on revient aux menus. */
+function revOuvrir(){
+  qzVue(true); QZ.mode = null; clearInterval(QZ.defiT); QZ.cur = null; QZ.explore = false; QZ.piege = null; QZ.rev = false;
+  const L = F.filter(e => aRevoir(e.id)).sort((a, b) => REV[b.id][1] - REV[a.id][1]);
+  $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt">Mes erreurs</div>
+    ${L.length ? `<p class="qz-q">${L.length} fiche${L.length > 1 ? "s" : ""} à revoir. Une fiche sort de la liste après deux bonnes réponses de suite.</p>
+      <div class="qz-actions"><button class="chip primary" id="rev-go">Réviser ${L.length > 1 ? `ces ${L.length} fiches` : "cette fiche"}</button></div>
+      <ul class="pg-list">${L.slice(0, 30).map(e => `<li class="pg-it"><div class="pg-h"><span>${nomHtml(e)}</span><b>${REV[e.id][1]} erreur${REV[e.id][1] > 1 ? "s" : ""}</b></div>
+        <div class="qz-actions"><button class="chip" data-sheet="${e.id}">Voir la fiche</button></div></li>`).join("")}</ul>`
+    : `${REAC(7)}<p class="qz-q">Aucune erreur à revoir.</p>
+      <p class="qz-hint">Quand tu te trompes sur une fiche, elle apparaît ici jusqu'à ce que tu la réussisses deux fois de suite.</p>`}
+    <div class="qz-actions"><button class="chip" id="rev-ret">← Retour</button></div></div>`;
+  const c = $("#qz-card");
+  c.querySelectorAll("[data-sheet]").forEach(b => b.onclick = () => openSheet(b.dataset.sheet));
+  const go = $("#rev-go"); if(go) go.onclick = () => { QZ.rev = true; QZ.res = []; QZ.ok = 0; QZ.n = 0; qzRevChip(); qzNext(); $("#qz-ctx").textContent = "Mes erreurs · révision"; window.scrollTo(0, 0); };
+  $("#rev-ret").onclick = qzRetour;
+  window.scrollTo(0, 0);
+}
 function piegeQuestion(){
   const [a, b] = QZ.piege, e = pick([a, b]), img = pick(piegeImgs(e));
   return {e, fmt:"piege", q:"Lequel des deux ?", media:`<div class="qz-img" data-zoom="${img}"><img src="${img}" alt="Élément à identifier"></div>`,
@@ -2170,9 +2203,9 @@ function jourQuestion(){
   if(!pool.length) return null;
   const e = pool[Math.floor(rnd() * pool.length)], ph = bonnes(e), p = ph[Math.floor(rnd() * ph.length)];
   const img = RES("images/photos/" + p.fichier);
-  const sav = QZ.niv; QZ.niv = "expert";
+  const sav = QZ.niv; QZ.niv = "expert"; QZ.micro = true;
   const ls = qzChoix(e, 3, () => true, rnd, true), opts = qzOpts(e, ls, rnd), rang = rangDe(e);
-  QZ.niv = sav;
+  QZ.niv = sav; QZ.micro = false;
   return {e, fmt:"jour", rang, q:"Quel est cet élément ?", credit:p.credit || "",
     media:`<div class="qz-img" data-zoom="${img}"><img src="${img}" alt="Élément à identifier"></div>`,
     opts:opts.map(o => ({html:o.html, ok:o.ok, fiche:o.fiche})), kind:"noms"};
@@ -2756,8 +2789,8 @@ function carnetMes(){
 Object.assign(window, {carnetAjouter});
 
 
-const qzHoteHint = e => (e.hote_groupe.length <= 2 ? "Hôte : " + esc(e.hote_groupe.map(h => HOTE_LBL[h]).join(" ou ")) + "." : "Plusieurs hôtes possibles.")
-  + (e.L_min!=null ? " Longueur " + e.L_min + "–" + e.L_max + " µm." : "");
+/* l'animal prélevé est désormais affiché sur la question : l'indice ne donne plus que la taille */
+const qzHoteHint = e => e.L_min != null ? "Longueur " + e.L_min + "–" + e.L_max + " µm." : "";
 QB.photo = vis => {
   const pool = vis.filter(e => qzImages(e).length); if(!pool.length) return null;
   const e = qzTirer(pool), img = pick(qzImages(e));
@@ -2810,7 +2843,7 @@ QB.intrus = vis => {
 
 QB.paire = vis => {
   if(NV().r < 2) return null;
-  const rr = (a, b) => Math.min(NV().r, capR(a), capR(b));
+  const rr = (a, b) => Math.min(NV().r, capQ(a), capQ(b));
   const ids = new Set(qzVisibles(true).map(e => e.id)), cibles = new Set(vis.map(e => e.id)), paires = [];
   vis.forEach(a => a.confusions.forEach(c => {
     const b = byId[c.avec];
@@ -3004,8 +3037,8 @@ function casRender(){
     card.querySelectorAll("[data-c]").forEach(b => b.onclick = () => casTech(+b.dataset.c));
   } else if(S.etape === 2){
     const img = S.img || (S.img = pick(piegeImgs(e)));
-    S.rang = rangDe(e);
-    S.o2 = S.o2 || qzOpts(e, qzChoix(e, NV().n - 1));
+    QZ.micro = true; S.rang = rangDe(e);
+    S.o2 = S.o2 || qzOpts(e, qzChoix(e, NV().n - 1)); QZ.micro = false;
     card.innerHTML = `<div class="qz-img" data-zoom="${img}"><img src="${img}" alt="Ce que montre la lame"></div>
       <div class="qz-body">${tete}
       <p class="cas-et">Étape 2 sur 3 : la lecture</p>
@@ -3328,7 +3361,7 @@ QB.vf = vis => {
 /* ═══ IDENTIFICATION : le bon critère ═══ */
 QB.depart = vis => {
   const ids = new Set(qzVisibles(true).map(e => e.id)), paires = [];
-  const rr = (a, b) => Math.min(NV().r, capR(a), capR(b));
+  const rr = (a, b) => Math.min(NV().r, capQ(a), capQ(b));
   vis.forEach(a => a.confusions.forEach(c => { const b = byId[c.avec];
     if(c.lien && c.critere && c.critere.length >= 30 && !/^même critère|indiscernable|aucun critère|aucune distinction|en cas de doute|^taille et largeur/i.test(c.critere)
       && b && ids.has(b.id) && cle(a, rr(a, b)).k !== cle(b, rr(a, b)).k) paires.push([a, b, c.critere]); }));
@@ -3460,10 +3493,10 @@ QB.assoc = vis => {
   const pool = vis.filter(e => qzImages(e).length); if(!pool.length) return null;
   const e = qzTirer(pool), r = rangDe(e);
   const ls = qzChoix(e, 2, x => qzImages(x).length > 0); if(ls.length < 2) return null;
-  const items = shuffle([{...cle(e, r), fiche:e}, ...ls]).map((o, i) => ({...o, img:pick(qzImages(o.fiche)), lettre:"ABC"[i]}));
+  const items = shuffle([{...cle(e, r), fiche:e}, ...ls]).map((o, i) => ({...o, img:pick(qzImages(o.fiche)), lettre:"ABC"[i], prelev:pick(prelevListe(o.fiche)) || ""}));
   const noms = shuffle(items.map((o, i) => ({html:o.html, i})));
   return {e, q:"Associe chaque photo à son nom : touche une photo, puis un nom.", items, noms, kind:"assoc",
-    media:`<div class="as-ph">${items.map((o, i) => `<button class="as-p" data-ap="${i}"><img src="${o.img}" alt="Photo ${o.lettre}"><b>${o.lettre}</b></button>`).join("")}</div>`,
+    media:`<div class="as-ph">${items.map((o, i) => `<button class="as-p" data-ap="${i}"><img src="${o.img}" alt="Photo ${o.lettre}"><b>${o.lettre}</b>${o.prelev ? `<small class="as-prelev">${esc(o.prelev)}</small>` : ""}</button>`).join("")}</div>`,
     opts:[{html:"", ok:true, fiche:e}, {html:"", ok:false, fiche:e}],
     why:() => items.map(o => `${o.lettre} = ${o.html}`).join(" · "), fiches:items.map(o => o.fiche)};
 };
@@ -3982,6 +4015,23 @@ function qzVersCarte(){
   window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + window.scrollY - h - 8));
 }
 function qzVue(focus){ const v = $("#vue-quiz"); if(v) v.classList.toggle("qz-focus", !!focus); }
+/* l'animal prélevé est indiqué à tous les niveaux, comme sur une vraie demande d'analyse */
+const PRELEV_FMTS = ["photo","nom","vf","indices","mise","erreurid","paire","jour","piege","intrus"];
+const PRELEV_GRP = {carnivore:["chien","chat"], ruminant:["bovin","mouton","chèvre"], equide:["cheval"], porcin:["porc"],
+  nac:["lapin","furet"], oiseau:["poule"], reptile:["tortue"]};
+function prelevListe(e){
+  let H = (e.hotes || []).filter(h => !/\(|toutes|homme|primates?|oiseaux|mustélidés|sauvages/i.test(h));
+  if(!H.length) H = (e.hote_groupe || []).flatMap(g => PRELEV_GRP[g] || []);
+  return H;
+}
+function qzPrelev(Q){
+  if(QZ.cat !== "id" || !Q.e || !PRELEV_FMTS.includes(Q.fmt)) return "";
+  if(!Q.prelev){
+    const H = prelevListe(Q.ref || Q.e); if(!H.length) return "";
+    Q.prelev = Q.fmt === "jour" ? H[Math.floor(rngGraine("copro-prelev-" + jourCle())() * H.length)] : pick(H);
+  }
+  return `<p class="qz-prelev">Prélèvement : ${esc(Q.prelev)}</p>`;
+}
 function qzGenerer(fmts){
   const vis = qzVisibles();
   for(const f of shuffle(fmts.slice())){ const Q = QB[f](vis); if(Q){ Q.fmt = f; return Q; } }
@@ -4034,6 +4084,7 @@ function qzAfficher(Q){
       <div class="qz-fmt"><span>${entete}</span><span class="qz-score" id="qz-score"></span></div>
       <p class="qz-q">${Q.q}</p>
       ${rangHTML}
+      ${qzPrelev(Q)}
       ${Q.instr ? `<p class="qz-hint">${Q.instr}</p>` : ""}
       ${Q.fmt === "mise" ? `<p class="mp-net" id="mp-net" aria-live="polite"></p>` : ""}
       ${QZ.mode ? "" : hintHTML}
@@ -4142,12 +4193,6 @@ function qzAnswer(i){
   if(Q.fmt === "jour") jourRender();
   if(!Q.revue){ maitriseChip(); succesAnnonce(); }
 }
-function qzRevChip(){
-  const n = F.filter(e => aRevoir(e.id)).length;
-  $("#qz-rev").setAttribute("aria-pressed", QZ.rev);
-  $("#qz-rev").textContent = `Mes erreurs (${n})`;
-  $("#qz-rev").disabled = n === 0 && !QZ.rev;
-}
 const REAC = n => `<img class="reac" src="${RES("images/reactions/r" + n + ".webp")}" alt="">`;
 function qzBilan(){
   qzVue(false);
@@ -4222,7 +4267,7 @@ function qzSetup(){
     QZ.res = []; QZ.ok = 0; QZ.n = 0; qzOptRes(); qzNext(); };
   $("#qz-serie").onclick = () => serie(true);
   $("#qz-libre").onclick = () => serie(false);
-  $("#qz-rev").onclick = () => { QZ.rev = !QZ.rev; QZ.piege = null; qzRevChip(); QZ.res = []; QZ.ok = 0; QZ.n = 0; qzNext(); window.scrollTo(0,0); };
+  $("#qz-rev").onclick = revOuvrir;
   $("#qz-rev-del").onclick = revEffacer;
   qzRevChip(); qzOptRes();
 }
@@ -4248,9 +4293,8 @@ function qzOptRes(){
 }
 function qzRevChip(){
   const n = F.filter(e => aRevoir(e.id)).length, b = $("#qz-rev"); if(!b) return;
-  b.setAttribute("aria-pressed", QZ.rev);
-  b.innerHTML = `<b>Mes erreurs</b><span>${QZ.rev ? "révision en cours" : n ? `${n} à revoir` : "aucune"}</span>`;
-  b.disabled = n === 0 && !QZ.rev;
+  b.removeAttribute("aria-pressed");
+  b.innerHTML = `<b>Mes erreurs</b><span>${n ? `${n} à revoir` : "aucune"}</span>`;
 }
 function colChip(){
   const b = $("#qz-col"); if(!b) return;
@@ -5475,7 +5519,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 118"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 123"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
@@ -5495,14 +5539,14 @@ function qzOuvrirJeu(lbl){
   window.scrollTo(0, 0);
 }
 function qzRetour(){
-  clearInterval(QZ.defiT); QZ.mode = null; QZ.piege = null; QZ.typeFiltre = null; qzVue(false);
+  clearInterval(QZ.defiT); QZ.mode = null; QZ.piege = null; QZ.typeFiltre = null; QZ.rev = false; qzVue(false);
   $("#qz-jeu").hidden = true; $("#qz-menus").hidden = false;
-  try{ qzNivRender(); colChip(); defiChip(); jourRender(); }catch(_){}
+  try{ qzNivRender(); colChip(); defiChip(); jourRender(); qzRevChip(); piegeChip(); }catch(_){}
   qzMenu(QZ_MENU); window.scrollTo(0, 0);
 }
 (function qzMenusBrancher(){
   document.querySelectorAll("#qz-nav [data-q]").forEach(b => b.onclick = () => qzMenu(b.dataset.q));
-  $("#qz-go").onclick = () => { QZ.piege = null; QZ.typeFiltre = null; QZ.mode = null; QZ.res = []; QZ.ok = 0; QZ.n = 0; qzNext(); qzOuvrirJeu(); };
+  $("#qz-go").onclick = () => { QZ.piege = null; QZ.typeFiltre = null; QZ.mode = null; QZ.rev = false; QZ.res = []; QZ.ok = 0; QZ.n = 0; qzNext(); qzOuvrirJeu(); };
   $("#qz-retour").onclick = qzRetour;
   const noms = {"qz-cas":"Cas clinique", "qz-defi":"Défi 60 s", "qz-duel":"Duel à deux", "qz-col":"Ma collection", "qz-maitrise":"Carte de maîtrise",
     "qz-pieges":"Mes pièges", "qz-rev":"Mes erreurs", "qz-dipl":"Diplômes et succès"};
