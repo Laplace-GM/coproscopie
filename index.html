@@ -1963,6 +1963,7 @@ const QFMT = {
   vf:       "Vrai ou faux",
   assoc:    "Associer",
   intrusl:  "L'intrus de la liste",
+  signal:   "Le bon signalement",
   mcm:      "Calcul McMaster",
   ordre:    "Remettre dans l'ordre",
   reglage:  "Quel réglage ?",
@@ -1986,13 +1987,13 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 const POIDS = o => Object.entries(o).flatMap(([k, n]) => Array(n).fill(k));
 const NIVEAUX = {
   decouverte:{lbl:"Découverte", r:0, n:3, aide:"auto", courant:true,
-    fmts:POIDS({photo:28, nom:28, intrus:11, vf:11, assoc:11, intrusl:11})},
+    fmts:POIDS({photo:24, nom:24, signal:10, intrus:11, vf:11, assoc:10, intrusl:10})},
   debutant:{lbl:"Débutant", r:1, n:3, aide:"auto", courant:true,
-    fmts:POIDS({photo:22, nom:22, indices:8, intrus:11, vf:11, assoc:11, intrusl:10, mise:5})},
+    fmts:POIDS({photo:19, nom:19, signal:10, indices:8, intrus:10, vf:10, assoc:10, intrusl:9, mise:5})},
   confirme:{lbl:"Confirmé", r:2, n:4, aide:"bouton",
-    fmts:POIDS({photo:19, nom:19, indices:8, paire:8, intrus:8, vf:8, assoc:8, intrusl:8, erreurid:9, mise:5})},
+    fmts:POIDS({photo:16, nom:16, signal:10, indices:8, paire:8, intrus:8, vf:8, assoc:7, intrusl:6, erreurid:8, mise:5})},
   expert:{lbl:"Expert", r:3, n:4, aide:"aucune",
-    fmts:POIDS({photo:18, nom:18, indices:8, paire:8, erreurid:11, intrus:9, vf:9, assoc:8, intrusl:6, mise:5})}
+    fmts:POIDS({photo:15, nom:15, signal:10, indices:8, paire:8, erreurid:11, intrus:8, vf:8, assoc:7, intrusl:5, mise:5})}
 };
 const NIV_TXT = {
   decouverte:"Réponds par le grand groupe (nématode, cestode, protozoaire…). Parasites courants, 3 choix, indice affiché.",
@@ -2615,9 +2616,9 @@ QB.trous = () => {
 };
 
 /* ═══ GRADES : la carrière au labo (des mois de pratique, pas des heures) ═══ */
-/* paliers calibrés pour ~2 mois en jouant chaque jour jusqu'à la limite (8/10 de moyenne, en montant de niveau au fil des semaines) */
-const GRADES = [["Stagiaire", 0], ["Agent technique", 50], ["Technicien", 250], ["Assistant ingénieur", 700], ["Ingénieur", 1700],
-  ["Ingénieur supérieur", 3400], ["Parasitologue", 5800], ["Professeur de parasitologie", 9600]];
+/* paliers calibrés pour ~1 mois en jouant chaque jour jusqu'à la limite (8/10 de moyenne, un niveau de plus chaque semaine) */
+const GRADES = [["Stagiaire", 0], ["Agent technique", 25], ["Technicien", 120], ["Assistant ingénieur", 320], ["Ingénieur", 800],
+  ["Ingénieur supérieur", 1600], ["Parasitologue", 2700], ["Professeur de parasitologie", 4400]];
 const XP_SERIES_JOUR = 5, XP_CAS_JOUR = 3;
 const XP_REP = {decouverte:1, debutant:2, confirme:3, expert:4}, XP_MED = {b:3, a:6, o:10};
 const gradeDe = xp => { let i = 0; GRADES.forEach((g, k) => { if(xp >= g[1]) i = k; }); return i; };
@@ -2647,7 +2648,7 @@ function gradeRender(){
 function gradesHTML(){
   const xp = STATS.xp || 0, i = gradeDe(xp);
   return `<div class="qz-lbl" style="margin-top:18px">Mon grade · ${xp} pts</div>
-    <p class="qz-hint">Comme une vraie carrière, ça se gagne avec le temps. Seules les ${XP_SERIES_JOUR} premières séries de 10 de la journée et les ${XP_CAS_JOUR} premiers cas cliniques rapportent des points. En série, chaque bonne réponse vaut 1 point en Découverte, 2 en Débutant, 3 en Confirmé et 4 en Expert ; une médaille ajoute 3 (bronze), 6 (argent) ou 10 points (or). Un cas clinique rapporte 2 points par étape réussie. En jouant chaque jour jusqu'à la limite, avec environ 8 bonnes réponses sur 10 et en montant de niveau au fil des semaines, on devient Professeur en deux mois environ ; sans faute en Expert dès le départ, un peu plus d'un mois.</p>
+    <p class="qz-hint">Comme une vraie carrière, ça se gagne avec le temps. Seules les ${XP_SERIES_JOUR} premières séries de 10 de la journée et les ${XP_CAS_JOUR} premiers cas cliniques rapportent des points. En série, chaque bonne réponse vaut 1 point en Découverte, 2 en Débutant, 3 en Confirmé et 4 en Expert ; une médaille ajoute 3 (bronze), 6 (argent) ou 10 points (or). Un cas clinique rapporte 2 points par étape réussie. En jouant chaque jour jusqu'à la limite, avec environ 8 bonnes réponses sur 10 et un niveau de plus chaque semaine, on devient Professeur en un mois environ ; sans faute en Expert dès le départ, en un peu plus de deux semaines.</p>
     <ul class="dp-niv gr-liste">${GRADES.map((g, k) => `<li class="${k <= i ? "ok" : ""}"><img class="gr-mini" src="${RES("images/grades/grade" + (k + 1) + ".webp")}" alt=""><div><b>${g[0]}</b><span>${g[1]} pts</span></div></li>`).join("")}</ul>`;
 }
 
@@ -3147,7 +3148,7 @@ function casFin(){
 
 /* ═══ DÉFI 60 SECONDES ═══ */
 const DEFI = lsGet("copro-defi") || {};
-const DEFI_FMTS = ["photo","nom","intrus","mise","enquete","vf","intrusl","mcm","reglage","glossaire","analyse","materiel","etape","erreur"];
+const DEFI_FMTS = ["photo","nom","intrus","mise","enquete","vf","intrusl","signal","mcm","reglage","glossaire","analyse","materiel","etape","erreur"];
 function defiChip(){ const b = $("#qz-defi"); if(b) b.innerHTML = `<b>Défi 60 s</b><span>record ${NV().lbl} : ${DEFI[ck()] || 0} pts</span>`; }
 function defiStart(){
   QZ.mode = "defi"; QZ.piege = null; QZ.typeFiltre = null;
@@ -3187,7 +3188,7 @@ function defiFin(){
 }
 
 /* ═══ DUEL À DEUX, sur le même téléphone ═══ */
-const DUEL_FMTS = ["photo","nom","intrus","mise","paire","vf","assoc","intrusl","mcm","ordre","reglage","glossaire","analyse","materiel","etape","erreur"];
+const DUEL_FMTS = ["photo","nom","intrus","mise","paire","vf","assoc","intrusl","signal","mcm","ordre","reglage","glossaire","analyse","materiel","etape","erreur"];
 const DUEL_N = 10;
 function duelOuvrir(){
   qzVue(true);
@@ -3624,6 +3625,52 @@ QB.intrusl = vis => {
   const x = pick(f.hors.filter(y => !noms.has(y.nom.split(" (")[0]))); if(trois.length < 3 || !x) return null;
   return {e:x, q:f.q, opts:shuffle([...trois.map(y => ({html:nomCourt(y), ok:false, fiche:y})), {html:nomCourt(x), ok:true, fiche:x}]), kind:"noms",
     why:() => f.why(x), fiches:[x]};
+};
+
+/* ═══ IDENTIFICATION : le bon signalement (caractères de l'élément, sans photo) ═══ */
+const sigCourt = (t, n = 72) => { let v = String(t || "").split(/\s*[;(]\s*/)[0].trim().replace(/\s+/g, " ");
+  v = v.replace(/\b([A-ZÉÈÀ]{4,})\b/g, m => m.toLowerCase()).replace(/,?\s*\b(plus (grand|petit)|très petit|de taille moyenne)\b/gi, "").replace(/(^|,\s*)(grand|petit|grande|petite)(?=\s*(,|$))/gi, "").replace(/^,\s*/, "").replace(/\s*:\s*$/, "");
+  if(v.length > n){ const c = v.slice(0, n), k = c.lastIndexOf(", "); v = k > n * 0.45 ? c.slice(0, k) : c.slice(0, c.lastIndexOf(" ")) + "…"; }
+  return v.replace(/[,:\s]+$/, ""); };
+const sigTaille = (a, b) => a === b ? `${a}` : `${a}–${b}`;
+function sigTexte(e){
+  if(e.L_min == null || !e.forme || !e.contenu) return null;
+  const taille = e.l_min != null ? `${sigTaille(e.L_min, e.L_max)} × ${sigTaille(e.l_min, e.l_max)} µm` : `${sigTaille(e.L_min, e.L_max)} µm`;
+  const P = [taille, sigCourt(e.forme, 56)];
+  if(e.coque){ let c = sigCourt(e.coque, 60).replace(/^pas de paroi/i, "sans paroi");
+    if(/^kystique/i.test(c)) c = "paroi " + c;
+    else if(!/^(embryophore|chorion|exine|capsule|paroi|sans|aucune|membrane|cellulos|enveloppe|cuticule|trois|deux|double)/i.test(c)) c = "coque " + c.replace(/^coque\s+/i, "");
+    P.push(c); }
+  P.push(sigCourt(e.contenu, 72));
+  return P.join(", ");
+}
+/* deux signalements bien distincts : tailles qui ne se chevauchent pas, ou au moins deux caractères qui diffèrent */
+function sigDistincts(a, b){
+  const tailleSep = a.L_max < b.L_min * 0.97 || b.L_max < a.L_min * 0.97;
+  const mots = t => new Set(sigCourt(t, 200).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z]+/).filter(w => w.length > 3));
+  const diff = k => { const A = mots(a[k]), B = mots(b[k]); if(!A.size && !B.size) return false; let n = 0; A.forEach(w => { if(B.has(w)) n++; }); return n / Math.max(1, Math.min(A.size, B.size)) < 0.5; };
+  const nd = ["forme","coque","contenu"].filter(diff).length;
+  return tailleSep ? nd >= 1 : nd >= 2;
+}
+QB.signal = vis => {
+  const pool = vis.filter(e => sigTexte(e)); if(!pool.length) return null;
+  const e = qzTirer(pool), r = NV().r, s0 = sigTexte(e), n = nlChoix() - 1;
+  const INDISC = /indiscernable|strictement identique|aucun critère|aucune distinction/i;
+  const proche = x => e.confusions.some(c => c.avec === x.id && INDISC.test(c.critere || "")) || x.confusions.some(c => c.avec === e.id && INDISC.test(c.critere || ""));
+  const tous = qzVisibles(true).filter(x => x.id !== e.id && sigTexte(x) && sigTexte(x) !== s0 && !proche(x) && genreDe(x) !== genreDe(e) || (x.id !== e.id && r >= 3 && genreDe(x) === genreDe(e) && sigTexte(x) && !proche(x)));
+  const ok = x => sigDistincts(e, x);
+  let L;
+  if(r <= 1) L = tous.filter(x => x.groupe !== e.groupe);
+  else if(r === 2) L = tous.filter(x => x.groupe === e.groupe && x.type_morpho !== e.type_morpho);
+  else { const conf = new Set(e.confusions.map(c => c.avec));
+    L = [...shuffle(tous.filter(x => conf.has(x.id))), ...shuffle(tous.filter(x => !conf.has(x.id) && x.type_morpho === e.type_morpho)),
+         ...shuffle(tous.filter(x => !conf.has(x.id) && x.type_morpho !== e.type_morpho && x.groupe === e.groupe))]; }
+  const choisis = [], vus = new Set([s0]);
+  for(const x of (r >= 3 ? L : shuffle(L))){ const t = sigTexte(x); if(!vus.has(t) && ok(x) && choisis.every(y => sigDistincts(x, y))){ vus.add(t); choisis.push(x); } if(choisis.length === n) break; }
+  if(choisis.length < Math.min(2, n)) return null;
+  return {e, q:`Quel est le signalement de ${nomHtml(e)} ?`, kind:"texte", fiches:[e],
+    opts:shuffle([{html:esc(s0), ok:true, fiche:e}, ...choisis.map(x => ({html:esc(sigTexte(x)), ok:false, fiche:x}))]),
+    why:() => `Les autres signalements sont ceux de ${choisis.map(x => nomHtml(x)).join(", ")}.`};
 };
 
 /* ═══ GESTES DU LABO : calcul McMaster ═══ */
@@ -5610,7 +5657,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 129"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 131"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
