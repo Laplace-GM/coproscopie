@@ -906,6 +906,8 @@ a.chip{text-decoration:none;display:inline-block}
 .cas-et + *, .qz-body > .reac:first-child{margin-top:2px}
 .empty .reac{height:140px;margin:4px auto 10px}
 .empty{text-align:center}
+
+.qz-vider{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 </style>
 </head>
 <body>
@@ -1065,6 +1067,8 @@ a.chip{text-decoration:none;display:inline-block}
         <button class="qz-tile" id="qz-rev" aria-pressed="false"></button>
         <button class="qz-tile qz-t2" id="qz-dipl"></button>
       </div>
+      <div class="qz-vider"><button class="chip" id="qz-pg-vider">Vider mes pièges</button><button class="chip" id="qz-rev-vider">Vider mes erreurs</button></div>
+      <p class="qz-note">Vider repart d'une liste vide. Ta collection, ta maîtrise, tes diplômes et tes succès sont conservés.</p>
     </div>
     </div>
     <div id="qz-jeu" hidden>
@@ -4131,6 +4135,13 @@ function qzSetup(){
   qzNivRender(); jourRender(); piegeChip(); colChip();
   $("#qz-col").onclick = () => colOuvrir();
   $("#qz-pieges").onclick = piegesOuvrir;
+  $("#qz-pg-vider").onclick = () => { const n = piegeListe().length; if(!n) return toast("<div>Aucun piège à vider.</div>");
+    if(!confirm(`Vider tes ${n} piège${n > 1 ? "s" : ""} ?`)) return;
+    Object.keys(PIEGES).forEach(k => delete PIEGES[k]); lsSet("copro-pieges", PIEGES); QZ.piege = null; piegeChip(); toast("<div>Pièges vidés.</div>"); };
+  $("#qz-rev-vider").onclick = () => { const L = F.filter(e => aRevoir(e.id)); if(!L.length) return toast("<div>Aucune erreur à vider.</div>");
+    if(!confirm(`Vider tes ${L.length} erreur${L.length > 1 ? "s" : ""} à revoir ?`)) return;
+    /* la fiche sort de la liste comme si elle avait été réussie deux fois ; les compteurs de la maîtrise restent */
+    L.forEach(e => { REV[e.id][2] = 2; }); lsSet("copro-rev", REV); QZ.rev = false; qzRevChip(); toast("<div>Erreurs vidées.</div>"); };
   $("#qz-dipl").onclick = diplOuvrir; diplChip();
   document.querySelectorAll("[data-cat]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.cat === QZ.cat); b.onclick = () => qzCat(b.dataset.cat); });
   $("#qz-cas").onclick = casOuvrir; $("#qz-defi").onclick = defiStart; $("#qz-duel").onclick = duelOuvrir;
@@ -5406,7 +5417,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 114"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 115"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
