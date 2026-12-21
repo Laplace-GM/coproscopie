@@ -974,6 +974,8 @@ a.chip{text-decoration:none;display:inline-block}
 .pc-rp{flex:1;margin:0;font-style:italic;font-size:15.5px;line-height:1.4;color:var(--ink)}
 .pc-rp small{display:block;margin-top:4px;font-style:normal;font-size:12.5px;color:var(--ink2)}
 .mt-bloc{margin-top:14px}.mt-bloc small{display:block;font-size:12px;font-weight:400;font-variant:normal;letter-spacing:0;color:var(--ink2);margin-top:2px}
+/* « C'est PARTI ! » reste visible au-dessus de la barre du bas, quelle que soit la hauteur de l'écran */
+.qz-go{position:sticky;bottom:calc(var(--tabbar-h, 72px) + 8px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
@@ -1097,7 +1099,7 @@ a.chip{text-decoration:none;display:inline-block}
       <div class="seg seg-plein seg-cat"><button data-cat="id" aria-pressed="true">Identification</button><button data-cat="labo" aria-pressed="false">Gestes et mots du laboratoire</button></div>
       <div class="qz-lbl">Partie</div>
       <div class="seg seg-plein"><button id="qz-serie" aria-pressed="true">Série de 10</button><button id="qz-libre" aria-pressed="false">Entraînement</button></div>
-      <p class="qz-note qz-note-j">Série de 10 : compte pour les médailles, la collection et les diplômes. Entraînement : questions sans fin, à ton rythme, sans récompense.</p>
+      <p class="qz-note qz-note-j">Série de 10 : compte pour médailles, collection et diplômes. Entraînement : sans fin, sans récompense.</p>
       <details class="qz-reglages">
         <summary>Options <span class="qz-opt-res" id="qz-opt-res"></span></summary>
         <div class="qz-opt-id">
@@ -1977,12 +1979,14 @@ const NIVEAUX = {
     fmts:POIDS({photo:18, nom:18, indices:8, paire:8, erreurid:11, intrus:9, vf:9, assoc:8, intrusl:6, mise:5})}
 };
 const NIV_TXT = {
-  decouverte:"Réponds par le grand groupe : nématode, cestode, trématode, protozoaire ou pseudoparasite. Parasites courants, 3 choix, indice affiché.",
+  decouverte:"Réponds par le grand groupe (nématode, cestode, protozoaire…). Parasites courants, 3 choix, indice affiché.",
   debutant:"Réponds par le type (œuf d'ascaride, ookyste d'<i>Eimeria</i>…). Parasites courants, 3 choix, indice affiché.",
   confirme:"Réponds par le genre. Toutes les fiches, 4 choix, indice sur demande.",
-  expert:"Réponds par l'espèce, pour toutes les fiches : l'expert connaît les caractères fins, la taille et l'hôte de chaque parasite. Pièges fins, aucun indice."
+  expert:"Réponds par l'espèce, pour toutes les fiches. 5 choix, pièges fins, aucun indice."
 };
 const NIV_ORDRE = Object.keys(NIVEAUX);
+function tabbarH(){ const t = document.querySelector(".tabbar"); if(t) document.documentElement.style.setProperty("--tabbar-h", t.offsetHeight + "px"); }
+window.addEventListener("resize", tabbarH); setTimeout(tabbarH, 0);
 const RANG_ART = ["le grand groupe","le type","le genre","l'espèce"];
 const RANG_NOM = ["groupe","type","genre","espèce"];
 const RANG_FMTS = ["photo","enquete","indices","jour","mise","vf","assoc"];
@@ -3400,10 +3404,10 @@ function qzCat(c){
 }
 const nlChoix = () => NV().n;
 const LABO_TXT = {
-  decouverte:"Les bases : les mots du labo, le matériel, quelle analyse pour quel parasite, protocoles en 3 étapes, un mot à retrouver. 3 choix.",
-  debutant:"Les mots et les gestes courants : réglages du microscope, protocoles en 4 étapes, un mot à retrouver, calcul McMaster standard (5 g dans 75 mL), premières erreurs de manip. 3 choix.",
-  confirme:"On passe à la pratique : calcul McMaster avec prises d'essai variables, toutes les erreurs de manip, de quel protocole vient une étape, deux mots à retrouver. 4 choix.",
-  expert:"Gestes et mots du laboratoire, niveau expert : détails des protocoles (IFD, densités…), McMaster à l'envers, protocoles en 5 étapes. 4 choix."};
+  decouverte:"Les bases : mots du labo, matériel, choix de l'analyse, protocoles en 3 étapes. 3 choix.",
+  debutant:"Réglages, protocoles en 4 étapes, McMaster standard, premières erreurs de manip. 3 choix.",
+  confirme:"McMaster à prises variables, erreurs de manip, étapes de protocole, deux mots à retrouver. 4 choix.",
+  expert:"Détails des protocoles (IFD, densités…), McMaster à l'envers, protocoles en 5 étapes. 4 choix."};
 
 /* ═══ IDENTIFICATION : vrai ou faux ═══ */
 QB.vf = vis => {
@@ -5580,7 +5584,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 125"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 126"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
