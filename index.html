@@ -2615,8 +2615,9 @@ QB.trous = () => {
 };
 
 /* ═══ GRADES : la carrière au labo (des mois de pratique, pas des heures) ═══ */
-const GRADES = [["Stagiaire", 0], ["Agent technique", 100], ["Technicien", 500], ["Assistant ingénieur", 1500], ["Ingénieur", 3500],
-  ["Ingénieur supérieur", 7000], ["Parasitologue", 12000], ["Professeur de parasitologie", 20000]];
+/* paliers calibrés pour ~2 mois en jouant chaque jour jusqu'à la limite (8/10 de moyenne, en montant de niveau au fil des semaines) */
+const GRADES = [["Stagiaire", 0], ["Agent technique", 50], ["Technicien", 250], ["Assistant ingénieur", 700], ["Ingénieur", 1700],
+  ["Ingénieur supérieur", 3400], ["Parasitologue", 5800], ["Professeur de parasitologie", 9600]];
 const XP_SERIES_JOUR = 5, XP_CAS_JOUR = 3;
 const XP_REP = {decouverte:1, debutant:2, confirme:3, expert:4}, XP_MED = {b:3, a:6, o:10};
 const gradeDe = xp => { let i = 0; GRADES.forEach((g, k) => { if(xp >= g[1]) i = k; }); return i; };
@@ -2646,7 +2647,7 @@ function gradeRender(){
 function gradesHTML(){
   const xp = STATS.xp || 0, i = gradeDe(xp);
   return `<div class="qz-lbl" style="margin-top:18px">Mon grade · ${xp} pts</div>
-    <p class="qz-hint">Comme une vraie carrière, ça se gagne avec le temps. Seules les ${XP_SERIES_JOUR} premières séries de 10 de la journée et les ${XP_CAS_JOUR} premiers cas cliniques rapportent des points. En série, chaque bonne réponse vaut 1 point en Découverte, 2 en Débutant, 3 en Confirmé et 4 en Expert ; une médaille ajoute 3 (bronze), 6 (argent) ou 10 points (or). Un cas clinique rapporte 2 points par étape réussie. En jouant tous les jours au niveau Expert sans faute, il faut environ deux mois et demi pour devenir Professeur ; à un rythme normal, plusieurs mois.</p>
+    <p class="qz-hint">Comme une vraie carrière, ça se gagne avec le temps. Seules les ${XP_SERIES_JOUR} premières séries de 10 de la journée et les ${XP_CAS_JOUR} premiers cas cliniques rapportent des points. En série, chaque bonne réponse vaut 1 point en Découverte, 2 en Débutant, 3 en Confirmé et 4 en Expert ; une médaille ajoute 3 (bronze), 6 (argent) ou 10 points (or). Un cas clinique rapporte 2 points par étape réussie. En jouant chaque jour jusqu'à la limite, avec environ 8 bonnes réponses sur 10 et en montant de niveau au fil des semaines, on devient Professeur en deux mois environ ; sans faute en Expert dès le départ, un peu plus d'un mois.</p>
     <ul class="dp-niv gr-liste">${GRADES.map((g, k) => `<li class="${k <= i ? "ok" : ""}"><img class="gr-mini" src="${RES("images/grades/grade" + (k + 1) + ".webp")}" alt=""><div><b>${g[0]}</b><span>${g[1]} pts</span></div></li>`).join("")}</ul>`;
 }
 
@@ -5609,7 +5610,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 128"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 129"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
