@@ -1423,6 +1423,10 @@ const IMGMAP={"images/schemas/dictyocaulus_filaria.svg":"data:image/svg+xml;base
 "use strict";
 const F = DATA.fiches, META = DATA.meta;
 const byId = Object.fromEntries(F.map(e => [e.id, e]));
+/* les hôtes réels de la fiche (et non le premier animal du groupe : un parasite du chat seul affichait « chien ») */
+const hotesCourt = e => { const H = (e.hotes || []).filter(h => !/\(rare|\(exceptionnel/i.test(h)).slice(0, 3);
+  const t = H.length ? H.join(", ") : (e.hote_groupe || []).map(h => HOTE_LBL[h].split(" · ")[0].toLowerCase()).join(", ");
+  return t.charAt(0).toUpperCase() + t.slice(1); };
 const HOTE_LBL = {carnivore:"Chien · chat", ruminant:"Bovin · ovin · caprin", equide:"Cheval · âne",
   porcin:"Porc · sanglier", nac:"Lapin · rongeurs · furet", oiseau:"Volailles · oiseaux", reptile:"Reptiles"};
 const GRP_LBL = {nematode:"Nématode", cestode:"Cestode", trematode:"Trématode", protozoaire:"Protozoaire",
@@ -1768,7 +1772,7 @@ function card(e){
   li.innerHTML = thumb(e) + `<div class="t">
       <div class="nm">${esc(e.nom)}${e.groupe==="pseudoparasite" ? '<span class="badge warn">artéfact</span>' : ""}${e.custom ? '<span class="badge local">fiche locale</span>' : ""}</div>
       <div class="mt">${dims(e)}</div>
-      <div class="mt">${GRP_LBL[e.groupe]} · ${e.hote_groupe.map(h => HOTE_LBL[h].split(" · ")[0]).join(", ")}</div></div>`;
+      <div class="mt">${GRP_LBL[e.groupe]} · ${hotesCourt(e)}</div></div>`;
   li.onclick = () => openSheet(e.id);
   return li;
 }
@@ -5371,7 +5375,7 @@ function renderMes(){
     li.className = "ownph";
     li.innerHTML =
       `<div class="ph-t"><div class="latin" style="font-size:15.5px">${esc(e.nom)}</div>` +
-      `<div class="ph-meta">${GRP_LBL[e.groupe]} · ${e.hote_groupe.map(x => HOTE_LBL[x].split(" · ")[0]).join(", ")}</div></div>` +
+      `<div class="ph-meta">${GRP_LBL[e.groupe]} · ${hotesCourt(e)}</div></div>` +
       `<button class="del" style="color:var(--slate)" onclick="toggleHidden('${id}')">Réafficher</button>`;
     um.appendChild(li);
   });
@@ -5657,7 +5661,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 131"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 132"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
