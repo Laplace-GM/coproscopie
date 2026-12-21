@@ -973,6 +973,7 @@ a.chip{text-decoration:none;display:inline-block}
 @media (min-width:600px){.pc-img{width:110px;height:110px}}
 .pc-rp{flex:1;margin:0;font-style:italic;font-size:15.5px;line-height:1.4;color:var(--ink)}
 .pc-rp small{display:block;margin-top:4px;font-style:normal;font-size:12.5px;color:var(--ink2)}
+.mt-bloc{margin-top:14px}.mt-bloc small{display:block;font-size:12px;font-weight:400;font-variant:normal;letter-spacing:0;color:var(--ink2);margin-top:2px}
 </style>
 </head>
 <body>
@@ -1095,8 +1096,8 @@ a.chip{text-decoration:none;display:inline-block}
       <div class="qz-lbl">Catégorie</div>
       <div class="seg seg-plein seg-cat"><button data-cat="id" aria-pressed="true">Identification</button><button data-cat="labo" aria-pressed="false">Gestes et mots du laboratoire</button></div>
       <div class="qz-lbl">Partie</div>
-      <div class="seg seg-plein"><button id="qz-serie" aria-pressed="true">Série de 10</button><button id="qz-libre" aria-pressed="false">Sans fin</button></div>
-      <p class="qz-note qz-note-j">Série de 10 : compte pour les médailles, la collection et les diplômes. Sans fin : entraînement libre, sans récompense.</p>
+      <div class="seg seg-plein"><button id="qz-serie" aria-pressed="true">Série de 10</button><button id="qz-libre" aria-pressed="false">Entraînement</button></div>
+      <p class="qz-note qz-note-j">Série de 10 : compte pour les médailles, la collection et les diplômes. Entraînement : questions sans fin, à ton rythme, sans récompense.</p>
       <details class="qz-reglages">
         <summary>Options <span class="qz-opt-res" id="qz-opt-res"></span></summary>
         <div class="qz-opt-id">
@@ -2114,7 +2115,7 @@ function colOuvrir(niv = QZ.niv){
   $("#qz-card").innerHTML = `<div class="qz-body">
       <div class="qz-fmt">Ma collection</div>
       <div class="pc-tete"><p class="pc-rp">« Autrefois, on collectionnait les timbres. Moi, ce sont les œufs ! À ton tour : trois fois reconnus de suite, et hop, sur l'étagère. Chaque niveau a la sienne ! »<small>Le Professeur</small></p><img class="pc-img" src="${RES("images/parcours/p1.webp")}" alt=""></div>
-      <p class="qz-hint">Chaque parasite reconnu trois fois de suite rejoint ta planche, au niveau où tu joues. Les points sous une pièce montrent où tu en es : une erreur les remet à zéro, mais une pièce gagnée reste acquise.</p>
+      <p class="qz-hint">Seules les séries de 10 comptent, pas les entraînements ni les défis. Les trois points sous une pièce suivent tes réussites d'affilée : une erreur les remet à zéro, mais une pièce gagnée ne se perd jamais. Touche une pièce pour ouvrir sa fiche.</p>
       <div class="chips col-niv">${NIV_ORDRE.map(k => `<button class="chip" aria-pressed="${k === niv}" data-colniv="${k}">${NIVEAUX[k].lbl}</button>`).join("")}</div>
       ${blocs}
       <div class="qz-actions"><button class="chip primary" id="col-ret">← Retour</button></div>
@@ -2272,7 +2273,7 @@ function diplOuvrir(){
   QZ.cur = null; QZ.explore = false;
   $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Diplômes et succès</span></div>
     <div class="pc-tete"><p class="pc-rp">« Diplôme, médaille, confettis… et la preuve officielle que tu ne confonds plus un ténia avec un ver de terre ! Un 9 sur 10 en série, et c'est ton prénom sur le parchemin ! »<small>L'ingénieur</small></p><img class="pc-img" src="${RES("images/parcours/p3.webp")}" alt=""></div>
-    <p class="qz-hint">Une médaille d'or (9 / 10 ou plus) en série de 10 débloque le diplôme du niveau, dans chacune des deux catégories.</p>
+    <p class="qz-hint">Un diplôme par niveau et par catégorie : Identification, et Gestes et mots du labo. Plus bas, les succès se débloquent en jouant ; chacun montre où tu en es.</p>
     <div class="qz-lbl">Prénom inscrit sur les diplômes (facultatif)</div>
     <input id="dp-nom" class="search" placeholder="Ton prénom" maxlength="30" value="${esc(lsGet("copro-prenom") || "")}">
     ${[["id","Identification"],["labo","Gestes et mots du laboratoire"]].map(([cat, titre]) => `<div class="qz-lbl" style="margin-top:16px">${titre}</div>
@@ -2374,7 +2375,9 @@ function qzCredit(e, img){
 function qzVisibles(tous){
   const base = F.filter(e => !isHidden(e.id) && (QZ.hotes.size===0 || e.hote_groupe.some(h => QZ.hotes.has(h)))
     && (tous || !QZ.rev || aRevoir(e.id)));
-  if(QZ.typeFiltre && !tous) return base.filter(e => e.type_morpho === QZ.typeFiltre);
+  if(QZ.typeFiltre && !tous){ const t = QZ.typeFiltre;
+    if(typeof t === "string") return base.filter(e => e.type_morpho === t);
+    if(t.f) return base.filter(t.f); }
   if(tous || QZ.rev || !NV().courant) return base;
   const c = base.filter(courant);
   return c.length >= 6 ? c : base;
@@ -3239,27 +3242,74 @@ const TYPES_M = [...new Set(F.filter(e => e.type_morpho && e.groupe !== "pseudop
 function maitriseDe(t){
   let v = 0, er = 0;
   F.filter(e => e.type_morpho === t).forEach(e => { const r = REV[e.id]; if(r){ v += r[0]; er += r[1]; } });
-  if(!v) return {n:0, v, p:0};
-  const p = (v - er) / v;
-  return {n: p >= 0.8 && v >= 5 ? 3 : p >= 0.5 ? 2 : 1, v, p};
+  return mtNiv(v, er);
 }
+const mtNiv = (v, er) => { if(!v) return {n:0, v, p:0}; const p = (v - er) / v; return {n: p >= 0.8 && v >= 5 ? 3 : p >= 0.5 ? 2 : 1, v, p}; };
 const MAIT_LBL = ["jamais vu", "fragile", "en cours", "maîtrisé"];
+/* la carte de maîtrise : de grands thèmes, en trois blocs */
+const MT_BLOCS = [
+  {titre:"Reconnaître", sous:"Par grand groupe. Touche un groupe pour voir le détail de ses types.", th:[
+    {lbl:"Nématodes", f:e => e.groupe === "nematode" && e.element === "oeuf"},
+    {lbl:"Cestodes", f:e => e.groupe === "cestode"},
+    {lbl:"Trématodes et acanthocéphale", f:e => e.groupe === "trematode" || e.groupe === "acanthocephale"},
+    {lbl:"Protozoaires", f:e => e.groupe === "protozoaire"},
+    {lbl:"Larves (Baermann)", f:e => e.groupe === "larve"},
+    {lbl:"Microfilaires (Knott)", f:e => e.element === "larve microfilaire"},
+    {lbl:"Pseudoparasites et pièges", f:e => e.groupe === "pseudoparasite"}]},
+  {titre:"Par espèce animale", sous:"", th:Object.keys(HOTE_LBL).map(h => ({lbl:HOTE_LBL[h], f:e => e.groupe !== "pseudoparasite" && (e.hote_groupe || []).includes(h)}))},
+  {titre:"Gestes et mots du labo", sous:"", th:[
+    {lbl:"Vocabulaire", fmts:["glossaire"]},
+    {lbl:"Matériel", fmts:["materiel"]},
+    {lbl:"Choix de l'analyse", fmts:["analyse"]},
+    {lbl:"Protocoles", fmts:["ordre","etape","trous"]},
+    {lbl:"Réglages", fmts:["reglage"]},
+    {lbl:"Calculs et erreurs", fmts:["mcm","erreur","erreurlabo"]}]}];
+const MT_TOUS = MT_BLOCS.flatMap(b => b.th);
+function mtTheme(t){
+  let v = 0, er = 0;
+  if(t.fmts){ const L = STATS.lbv || {}; t.fmts.forEach(f => { const x = L[f]; if(x){ v += x[0]; er += x[1]; } }); }
+  else F.filter(t.f).forEach(e => { const r = REV[e.id]; if(r){ v += r[0]; er += r[1]; } });
+  return mtNiv(v, er);
+}
+const mtCase = (t, attr) => { const m = mtTheme(t);
+  return `<button class="mt-it mt${m.n}" ${attr}><b>${esc(t.lbl)}</b><small>${m.v ? `${Math.round(m.p * 100)} % sur ${m.v}` : "pas encore vu"}</small></button>`; };
+function tfFin(){ const t = QZ.typeFiltre; if(t && t.catAvant) QZ.cat = t.catAvant; QZ.typeFiltre = null; }
+function tfLancer(t){
+  QZ.piege = null; QZ.rev = false;
+  QZ.typeFiltre = t.fmts ? {lbl:t.lbl, fmts:t.fmts, catAvant:QZ.cat} : {lbl:t.lbl, f:t.f, catAvant:QZ.cat};
+  QZ.cat = t.fmts ? "labo" : "id";
+  qzNext(); window.scrollTo(0, 0);
+}
 function maitriseChip(){
   const b = $("#qz-maitrise"); if(!b) return;
-  b.innerHTML = `<b>Maîtrise</b><span>${TYPES_M.filter(t => maitriseDe(t).n === 3).length} / ${TYPES_M.length} types</span>`;
+  b.innerHTML = `<b>Maîtrise</b><span>${MT_TOUS.filter(t => mtTheme(t).n === 3).length} / ${MT_TOUS.length} thèmes</span>`;
 }
 function maitriseOuvrir(){
   qzVue(true);
   QZ.cur = null; QZ.mode = null;
   $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Ma carte de maîtrise</span></div>
       <div class="pc-tete"><p class="pc-rp">« Œuf de trichure : maîtrisé. Ookyste : maîtrisé. Boire mon café chaud : toujours pas. Une case passe au vert à 80 % de bonnes réponses. »<small>La parasitologue</small></p><img class="pc-img" src="${RES("images/parcours/p2.webp")}" alt=""></div>
-      <p class="qz-hint">Les ${TYPES_M.length} types morphologiques, colorés selon tes réponses. Touche une case pour t'entraîner sur ce type. Maîtrisé : au moins 5 réponses et 80 % de justes. Toutes les questions comptent, à tous les niveaux.</p>
+      <p class="qz-hint">Il faut au moins 5 réponses pour qu'une case compte. Toutes tes réponses entrent dans le calcul, à tous les niveaux et dans tous les modes. Touche une case pour t'entraîner sur ce thème seulement.</p>
       <div class="mt-leg">${[0,1,2,3].map(n => `<span><i class="mt${n}"></i>${MAIT_LBL[n]}</span>`).join("")}</div>
-      <div class="mt-grid">${TYPES_M.map((t, i) => { const m = maitriseDe(t);
-        return `<button class="mt-it mt${m.n}" data-t="${i}"><b>${esc(t)}</b><small>${m.v ? `${Math.round(m.p * 100)} % sur ${m.v}` : "pas encore vu"}</small></button>`; }).join("")}</div>
+      ${MT_BLOCS.map((B, bi) => `<div class="qz-lbl mt-bloc">${esc(B.titre)}${B.sous ? `<small>${esc(B.sous)}</small>` : ""}</div>
+        <div class="mt-grid">${B.th.map((t, i) => mtCase(t, `data-mt="${bi}.${i}"`)).join("")}</div>`).join("")}
       <div class="qz-actions"><button class="chip" id="mt-ret">← Retour</button></div></div>`;
-  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { QZ.typeFiltre = TYPES_M[+b.dataset.t]; QZ.piege = null; qzNext(); window.scrollTo(0, 0); });
-  $("#mt-ret").onclick = () => { qzRetour(); };
+  document.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { const [bi, i] = b.dataset.mt.split(".").map(Number), t = MT_BLOCS[bi].th[i];
+    if(bi === 0) mtGroupe(t); else tfLancer(t); });
+  $("#mt-ret").onclick = qzRetour;
+  window.scrollTo(0, 0);
+}
+/* le détail d'un grand groupe : ses types morphologiques */
+function mtGroupe(t){
+  const types = [...new Set(F.filter(t.f).map(e => e.type_morpho).filter(Boolean))];
+  $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Maîtrise · ${esc(t.lbl)}</span></div>
+      ${types.length > 1 ? `<p class="qz-hint">Le détail par type. Touche un type pour t'entraîner sur lui seul.</p>
+      <div class="mt-grid">${types.map((ty, i) => { const m = maitriseDe(ty);
+        return `<button class="mt-it mt${m.n}" data-ty="${i}"><b>${esc(ty)}</b><small>${m.v ? `${Math.round(m.p * 100)} % sur ${m.v}` : "pas encore vu"}</small></button>`; }).join("")}</div>` : ""}
+      <div class="qz-actions"><button class="chip primary" id="mt-go">S'entraîner sur tout le groupe</button><button class="chip" id="mt-ret2">← Retour</button></div></div>`;
+  document.querySelectorAll("[data-ty]").forEach(b => b.onclick = () => { QZ.typeFiltre = types[+b.dataset.ty]; QZ.piege = null; QZ.rev = false; qzNext(); window.scrollTo(0, 0); });
+  $("#mt-go").onclick = () => tfLancer(t);
+  $("#mt-ret2").onclick = maitriseOuvrir;
   window.scrollTo(0, 0);
 }
 
@@ -3291,7 +3341,7 @@ const SUCCES = [
       return [Math.round(best * 100), 100]; }},
   {id:"baermann", nom:"Roi du Baermann", desc:"Chaque larve reconnue au moins une fois", p:() => tousJustes(e => e.groupe === "larve")},
   {id:"coccidies", nom:"Coccidiologue", desc:"Chaque ookyste d'Eimeria reconnu au moins une fois", p:() => tousJustes(e => e.type_morpho === "Ookyste d'Eimeria")},
-  {id:"maitre", nom:"Maître des types", desc:"10 types maîtrisés sur la carte", p:() => [Math.min(TYPES_M.filter(t => maitriseDe(t).n === 3).length, 10), 10]},
+  {id:"maitre", nom:"Maître des thèmes", desc:"10 thèmes maîtrisés sur la carte", p:() => [Math.min(MT_TOUS.filter(t => mtTheme(t).n === 3).length, 10), 10]},
   /* Gestes et mots du laboratoire */
   {id:"apprenti", nom:"Apprenti laborantin", desc:"10 bonnes réponses en Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboOk || 0, 10), 10]},
   {id:"pilier", nom:"Pilier de paillasse", desc:"200 bonnes réponses en Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboOk || 0, 200), 200]},
@@ -4055,6 +4105,7 @@ function qzNext(){
   if(QZ.piege) Q = piegeQuestion();
   else {
     let base = fmtsActifs().filter(f => QZ.fmts.has(f)); if(!base.length) base = fmtsActifs().slice();
+    if(QZ.typeFiltre && QZ.typeFiltre.fmts) base = QZ.typeFiltre.fmts.slice();
     Q = qzGenerer(base);
   }
   if(!Q){
@@ -4082,7 +4133,7 @@ function qzAfficher(Q){
   const D = QZ.duel;
   const entete = QZ.mode === "defi" ? `Défi 60 s · ${NV().lbl} · <b id="df-t">${Math.ceil(Math.max(0, QZ.defi.fin - Date.now()) / 1000)} s</b> · ${QZ.defi.pts} pts`
     : QZ.mode === "duel" ? `Duel · question ${D.tour + 1} / ${DUEL_N} · à ${esc(D.noms[D.joueur])}`
-    : QZ.typeFiltre && Q.fmt !== "piege" && Q.fmt !== "jour" ? `Entraînement · ${esc(QZ.typeFiltre)}`
+    : QZ.typeFiltre && Q.fmt !== "piege" && Q.fmt !== "jour" ? `Entraînement · ${esc(typeof QZ.typeFiltre === "string" ? QZ.typeFiltre : QZ.typeFiltre.lbl)}`
     : Q.fmt === "piege" ? `Mes pièges · ${nomCourt(QZ.piege[0])} ↔ ${nomCourt(QZ.piege[1])}`
     : Q.fmt === "jour" ? `Cas du jour · ${esc(jourLbl())}`
     : `${QFMT[Q.fmt]} · ${NV().lbl}${QZ.serie && !QZ.rev ? ` · question ${QZ.res.length+1} / ${SERIE_N}` : ""}`;
@@ -4104,14 +4155,14 @@ function qzAfficher(Q){
       <div id="qz-fb"></div>
       ${Q.fmt === "piege" ? `<div class="qz-actions qz-quit"><button class="chip" id="pg-quit">Quitter l'entraînement</button></div>`
         : QZ.mode === "defi" || QZ.mode === "duel" ? `<div class="qz-actions qz-quit"><button class="chip" id="md-quit">Abandonner</button></div>`
-        : QZ.typeFiltre && Q.fmt !== "jour" ? `<div class="qz-actions qz-quit"><button class="chip" id="tf-quit">Quitter l'entraînement sur ce type</button></div>` : ""}
+        : QZ.typeFiltre && Q.fmt !== "jour" ? `<div class="qz-actions qz-quit"><button class="chip" id="tf-quit">Quitter l'entraînement</button></div>` : ""}
     </div>`;
   card.querySelectorAll("[data-i]").forEach(b => b.onclick = () => qzAnswer(+b.dataset.i));
   card.querySelectorAll(".qz-img[data-zoom]").forEach(d => d.onclick = () => openLightbox(d.dataset.zoom, ""));
   const ba = $("#qz-aide"); if(ba) ba.onclick = () => { ba.nextElementSibling.hidden = false; ba.remove(); };
   const bq = $("#pg-quit"); if(bq) bq.onclick = piegeQuitter;
   const bm = $("#md-quit"); if(bm) bm.onclick = () => { QZ.mode = null; qzRetour(); };
-  const bt = $("#tf-quit"); if(bt) bt.onclick = () => { QZ.typeFiltre = null; maitriseOuvrir(); };
+  const bt = $("#tf-quit"); if(bt) bt.onclick = () => { tfFin(); maitriseOuvrir(); };
   if(Q.fmt === "mise") mpInit(Q);
   if(Q.kind === "assoc") assocInit(Q);
   if(Q.kind === "ordre") ordreInit(Q);
@@ -4134,6 +4185,7 @@ function qzAnswer(i){
   if(Q.fmt === "mise"){ Q.pts = mpPts(Q.net || 0); if(Q.mpMaj) Q.mpMaj(); const im = $("#mp-img"); if(im) im.style.filter = "none"; }
   const pts = qzPts(Q, juste);
   if(!Q.revue) statsReponse(Q, juste);
+  if(!Q.revue && LABO_FMTS.includes(Q.fmt)){ STATS.lbv = STATS.lbv || {}; const v = STATS.lbv[Q.fmt] || [0, 0]; v[0]++; if(!juste) v[1]++; STATS.lbv[Q.fmt] = v; statsSave(); }
   if(QZ.mode === "defi"){ QZ.defi.n++; if(juste){ QZ.defi.ok++; QZ.defi.pts += pts; } else QZ.defi.fin -= 3000; }
   if(QZ.mode === "duel"){ QZ.duel.sc[QZ.duel.joueur] += pts; QZ.duel.ok[QZ.duel.joueur] += juste ? 1 : 0; }
   if(!hors){ QZ.n++; if(juste) QZ.ok++; QZ.res.push({e:Q.e, ok:juste, fmt:Q.fmt, opg:!!Q.opg}); if(QZ.serie && !QZ.rev && xpSerieCompte() && juste) xpGagner(XP_REP[QZ.niv] || 2); }
@@ -5528,7 +5580,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 124"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 125"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
@@ -5540,7 +5592,7 @@ function qzMenu(k){
   ["jouer", "modes", "prog"].forEach(m => { $("#qz-m-" + m).hidden = m !== k; });
 }
 function qzCtxTxt(){
-  return `${QZ.cat === "labo" ? "Gestes et mots du labo" : "Identification"} · ${NV().lbl} · ${QZ.serie ? "série de 10" : "sans fin"}`;
+  return `${QZ.cat === "labo" ? "Gestes et mots du labo" : "Identification"} · ${NV().lbl} · ${QZ.serie ? "série de 10" : "entraînement"}`;
 }
 function qzOuvrirJeu(lbl){
   $("#qz-menus").hidden = true; $("#qz-jeu").hidden = false;
@@ -5548,7 +5600,7 @@ function qzOuvrirJeu(lbl){
   window.scrollTo(0, 0);
 }
 function qzRetour(){
-  clearInterval(QZ.defiT); QZ.mode = null; QZ.piege = null; QZ.typeFiltre = null; QZ.rev = false; qzVue(false);
+  clearInterval(QZ.defiT); QZ.mode = null; QZ.piege = null; tfFin(); QZ.rev = false; qzVue(false);
   $("#qz-jeu").hidden = true; $("#qz-menus").hidden = false;
   try{ qzNivRender(); colChip(); defiChip(); jourRender(); qzRevChip(); piegeChip(); }catch(_){}
   qzMenu(QZ_MENU); window.scrollTo(0, 0);
