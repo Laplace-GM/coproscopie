@@ -976,6 +976,22 @@ a.chip{text-decoration:none;display:inline-block}
 .mt-bloc{margin-top:14px}.mt-bloc small{display:block;font-size:12px;font-weight:400;font-variant:normal;letter-spacing:0;color:var(--ink2);margin-top:2px}
 /* « C'est PARTI ! » reste visible au-dessus de la barre du bas, quelle que soit la hauteur de l'écran */
 .qz-go{position:sticky;bottom:calc(var(--tabbar-h, 72px) + 8px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+
+/* Outils > Protocoles : une couleur par famille */
+:root{--pf-direct:#2E7466;--pf-direct-s:#E1F0EC;--pf-base:#3C5A80;--pf-base-s:#E7EDF5;--pf-copro:#9A6115;--pf-copro-s:#F6ECDC;--pf-sang:#A8303C;--pf-sang-s:#F8E3E5}
+[data-theme="nuit"]{--pf-direct:#7CCBB8;--pf-direct-s:rgba(124,203,184,.12);--pf-base:#8FB0D8;--pf-base-s:rgba(143,176,216,.12);--pf-copro:#E0B060;--pf-copro-s:rgba(224,176,96,.12);--pf-sang:#E88A93;--pf-sang-s:rgba(232,138,147,.12)}
+.pfam{display:flex;align-items:baseline;gap:8px;margin:16px 2px 8px;padding-left:10px;border-left:4px solid var(--pfc)}
+.pfam:first-child{margin-top:4px}
+.pfam b{font-size:15px;color:var(--pfc)}.pfam span{font-size:12.5px;color:var(--ink2)}
+.pfam-base,.pf-base{--pfc:var(--pf-base);--pfs:var(--pf-base-s)}
+.pfam-copro,.pf-copro{--pfc:var(--pf-copro);--pfs:var(--pf-copro-s)}
+.pfam-sang,.pf-sang{--pfc:var(--pf-sang);--pfs:var(--pf-sang-s)}
+.pfam-direct,.pf-direct{--pfc:var(--pf-direct);--pfs:var(--pf-direct-s)}
+.proto.pf-base,.proto.pf-copro,.proto.pf-sang,.proto.pf-direct{border-left:5px solid var(--pfc)}
+.proto.pf-base>summary,.proto.pf-copro>summary,.proto.pf-sang>summary,.proto.pf-direct>summary{background:var(--pfs)}
+.proto.pf-base .pt,.proto.pf-copro .pt,.proto.pf-sang .pt,.proto.pf-direct .pt{color:var(--pfc)}
+.proto.pf-base h3,.proto.pf-copro h3,.proto.pf-sang h3,.proto.pf-direct h3{color:var(--pfc)}
+.pfam{flex-wrap:wrap;row-gap:0}.pfam b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4484,8 +4500,17 @@ function minLien(txt, titre){
 function renderProtocoles(){
   const el = $("#protos"); if(el.dataset.ok) return;
   el.dataset.ok = "1";
-  el.innerHTML = PROTOCOLES.map(p => `
-    <details class="proto" id="proto-${p.id}">
+  /* les protocoles rangés par famille, chacune avec sa couleur */
+  const FAM = [
+    {k:"base", lbl:"Bases du labo", sous:"microscope et solutions", ids:["microscope","solutions"]},
+    {k:"copro", lbl:"Coproscopie · concentration", sous:"pour retrouver les éléments rares", ids:["flottation","sedimentation","baermann"]},
+    {k:"direct", lbl:"Coproscopie · sans concentration", sous:"état frais et immunofluorescence", ids:["etat_frais","ifd"]},
+    {k:"sang", lbl:"Sang", sous:"sérum et sang total", ids:["knott","angiodetect"]}];
+  const famDe = p => (FAM.find(f => f.ids.includes(p.id)) || FAM[0]);
+  const ordre = FAM.flatMap(f => PROTOCOLES.filter(p => famDe(p) === f));
+  let fCour = null;
+  el.innerHTML = ordre.map(p => { const f = famDe(p), tete = f !== fCour ? `<div class="pfam pfam-${f.k}"><b>${f.lbl}</b><span>${f.sous}</span></div>` : ""; fCour = f; return `${tete}
+    <details class="proto pf-${f.k}" id="proto-${p.id}">
       <summary><span class="pt">${esc(p.titre)}</span><span class="pq">${esc(p.quoi)}</span></summary>
       <div class="pbody">
         <p class="psert">${esc(p.sert)}</p>
@@ -4502,7 +4527,7 @@ function renderProtocoles(){
           <p class="hint">Sources : OMS, Planches pour le diagnostic des parasites intestinaux, 2e éd. (2021) ; Zajac et al., Veterinary Clinical Parasitology.</p>` : ""}
         ${p.id === "knott" ? `<h3>Identifier les microfilaires</h3><div class="chips">${["dirofilaria_immitis","dirofilaria_repens","acanthocheilonema_reconditum","acanthocheilonema_dracunculoides"].filter(i => byId[i]).map(i => `<button class="chip" onclick="openSheet('${i}')"><i>${esc(byId[i].nom)}</i></button>`).join("")}</div>` : ""}
       </div>
-    </details>`).join("");
+    </details>`; }).join("");
 }
 
 /* ── compteur McMaster ── */
@@ -5584,7 +5609,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 126"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 128"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
