@@ -1132,6 +1132,17 @@ a.chip{text-decoration:none;display:inline-block}
 .fs-res{flex:1;min-width:0;text-align:right;font-size:13.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fs-res.ch{color:var(--sel);font-weight:600}
 .fs-res.in{font-style:italic}
+.sous-mes{font-size:14px;margin:0;font-weight:600;color:var(--ink2)}
+
+/* clé : volet des mesures mis en valeur (v167) */
+#vue-cle .facet[data-key="size"]{border:1.5px solid var(--sel);background:var(--sel-soft);border-radius:var(--r-md);padding:12px 14px;margin:12px 0}
+#vue-cle .facet[data-key="size"].replie{padding:10px 14px}
+#vue-cle .facet[data-key="size"] > .fh:first-child h2{color:var(--sel);display:flex;align-items:center;gap:6px}
+#vue-cle .facet[data-key="size"] .fs-res.in{color:var(--sel);font-style:normal;font-weight:600;opacity:.85}
+.mes-ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#vue-cle .facet.replie > .mes-inv:not([hidden]){display:block}
+.mes-inv{margin:6px 0 0 1.2em;font-size:14px;color:var(--ink);line-height:1.4}
+.mes-inv .lien-micro{color:var(--sel);text-decoration:underline;text-underline-offset:2px;font-weight:600}
 </style>
 </head>
 <body>
@@ -1193,7 +1204,8 @@ a.chip{text-decoration:none;display:inline-block}
     </div>
 
     <div class="facet" data-key="size">
-      <div class="fh"><h2>Longueur mesurée</h2><button class="qmark" data-help="size" aria-label="Aide : longueur et largeur">?</button></div>
+      <div class="fh"><h2><svg class="mes-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 8v3M9.5 8v4.5M13 8v3M16.5 8v4.5M20 8v3"/></svg>Longueur et largeur mesurées</h2><button class="qmark" data-help="size" aria-label="Aide : longueur et largeur">?</button></div>
+      <p class="mes-inv">Tu as mesuré l'élément au <a href="#" class="lien-micro" onclick="event.preventDefault();event.stopPropagation();showTab('glo');outil('micro');window.scrollTo(0,0)">micromètre</a> ? Entre sa longueur et sa largeur : c'est le critère le plus sûr.</p>
       <div class="sizebox">
         <input type="range" id="size" min="3" max="300" step="1" value="60" aria-label="Longueur mesurée en micromètres">
         <span class="sizeval" id="sizeval">—</span>
@@ -1201,7 +1213,7 @@ a.chip{text-decoration:none;display:inline-block}
       <div class="chips">
         <button class="chip" id="size-on" aria-pressed="false">Utiliser la longueur</button>
       </div>
-      <div class="fh" style="margin-top:14px"><h2>Largeur mesurée</h2></div>
+      <div class="fh" style="margin-top:14px"><h3 class="sous-mes">Largeur</h3></div>
       <div class="sizebox">
         <input type="range" id="wsize" min="2" max="150" step="1" value="40" aria-label="Largeur mesurée en micromètres">
         <span class="sizeval" id="wsizeval">—</span>
@@ -2108,16 +2120,18 @@ function replier(res){
   };
   document.querySelectorAll("#vue-cle .facet[data-key]").forEach(f => {
     const k = f.dataset.key, fh = f.querySelector(".fh"); if(!fh) return;
-    const ch = choisi(k), inutile = !ch && !departage(k);
-    const auto = k === "size" ? false : (ch || inutile), etat = (ch ? "c" : inutile ? "i" : "o") + RES_N;
+    const ch = choisi(k), inutile = k !== "size" && !ch && !departage(k);
+    /* mesures : repliées tant qu'on ne s'en sert pas, ouvertes dès qu'une mesure est utilisée */
+    const auto = k === "size" ? !ch : (ch || inutile), etat = (ch ? "c" : inutile ? "i" : "o") + RES_N;
     if(REPLI_MAN[k] && REPLI_MAN[k].etat !== etat) delete REPLI_MAN[k];
     const replie = REPLI_MAN[k] ? REPLI_MAN[k].replie : auto;
     f.classList.toggle("replie", replie);
     let r = fh.querySelector(".fs-res");
     if(!r){ r = document.createElement("span"); r.className = "fs-res"; fh.insertBefore(r, fh.querySelector(".qmark")); }
-    const txt = ch ? (resume[k] ? resume[k]() : [...S[k]].join(", ")) : inutile ? (RES_N <= 1 ? "plus utile" : "ne départage plus") : "";
+    const txt = ch ? (resume[k] ? resume[k]() : [...S[k]].join(", ")) : k === "size" ? "" : inutile ? (RES_N <= 1 ? "plus utile" : "ne départage plus") : "";
     r.textContent = replie ? (txt ? (ch ? "✓ " : "") + txt : "") : "";
-    r.className = "fs-res" + (ch ? " ch" : inutile ? " in" : "");
+    r.className = "fs-res" + (ch ? " ch" : (inutile || k === "size") ? " in" : "");
+    const inv = f.querySelector(".mes-inv"); if(inv) inv.hidden = !(replie && !ch);
     fh.setAttribute("role", "button"); fh.setAttribute("tabindex", "0"); fh.setAttribute("aria-expanded", !replie);
     fh.onclick = ev => { if(ev.target.closest(".qmark")) return; REPLI_MAN[k] = {etat, replie:!f.classList.contains("replie")}; replier(current()); };
     fh.onkeydown = ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); fh.onclick(ev); } };
@@ -6223,7 +6237,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 165"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 168"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
