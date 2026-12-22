@@ -1141,8 +1141,11 @@ a.chip{text-decoration:none;display:inline-block}
 #vue-cle .facet[data-key="size"] .fs-res.in{color:var(--sel);font-style:normal;font-weight:600;opacity:.85}
 .mes-ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 #vue-cle .facet.replie > .mes-inv:not([hidden]){display:block}
-.mes-inv{margin:6px 0 0 1.2em;font-size:14px;color:var(--ink);line-height:1.4}
+.mes-inv{margin:6px 0 0 .6em;font-size:clamp(10.5px,3.2vw,14px);color:var(--ink);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.mes-go{color:var(--sel);font-weight:600;white-space:nowrap}
 .mes-inv .lien-micro{color:var(--sel);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+.fs-x{flex:none;width:28px;height:28px;margin-left:6px;border-radius:50%;border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-size:18px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.fs-x:active{background:var(--sel-soft)}
 </style>
 </head>
 <body>
@@ -1205,7 +1208,7 @@ a.chip{text-decoration:none;display:inline-block}
 
     <div class="facet" data-key="size">
       <div class="fh"><h2><svg class="mes-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 8v3M9.5 8v4.5M13 8v3M16.5 8v4.5M20 8v3"/></svg>Longueur et largeur mesurées</h2><button class="qmark" data-help="size" aria-label="Aide : longueur et largeur">?</button></div>
-      <p class="mes-inv">Tu as mesuré l'élément au <a href="#" class="lien-micro" onclick="event.preventDefault();event.stopPropagation();showTab('glo');outil('micro');window.scrollTo(0,0)">micromètre</a> ?</p>
+      <p class="mes-inv">Tu as mesuré l'élément au <a href="#" class="lien-micro" onclick="event.preventDefault();event.stopPropagation();showTab('glo');outil('micro');window.scrollTo(0,0)">micromètre</a> ? <span class="mes-go">Touche ici ▾</span></p>
       <div class="sizebox">
         <input type="range" id="size" min="3" max="300" step="1" value="60" aria-label="Longueur mesurée en micromètres">
         <span class="sizeval" id="sizeval">—</span>
@@ -2129,9 +2132,20 @@ function replier(res){
     const txt = ch ? (resume[k] ? resume[k]() : [...S[k]].join(", ")) : k === "size" ? "" : inutile ? (RES_N <= 1 ? "plus utile" : "ne départage plus") : "";
     r.textContent = replie ? (txt ? (ch ? "✓ " : "") + txt : "") : "";
     r.className = "fs-res" + (ch ? " ch" : (inutile || k === "size") ? " in" : "");
+    /* volet replié avec un choix : petite croix pour annuler ce choix sans rouvrir le volet */
+    let x = fh.querySelector(".fs-x");
+    if(replie && ch){
+      if(!x){ x = document.createElement("button"); x.type = "button"; x.className = "fs-x"; x.textContent = "×";
+        fh.insertBefore(x, fh.querySelector(".qmark")); }
+      x.setAttribute("aria-label", "Annuler ce choix");
+      x.onclick = ev => { ev.stopPropagation();
+        if(k === "size"){ S.sizeOn = false; S.wOn = false; S.tol = false; } else S[k].clear();
+        delete REPLI_MAN[k]; render(); };
+    } else if(x) x.remove();
     const inv = f.querySelector(".mes-inv"); if(inv) inv.hidden = !(replie && !ch);
+    if(inv) inv.onclick = ev => { if(ev.target.closest(".lien-micro")) return; fh.onclick(ev); };
     fh.setAttribute("role", "button"); fh.setAttribute("tabindex", "0"); fh.setAttribute("aria-expanded", !replie);
-    fh.onclick = ev => { if(ev.target.closest(".qmark")) return; REPLI_MAN[k] = {etat, replie:!f.classList.contains("replie")}; replier(current()); };
+    fh.onclick = ev => { if(ev.target.closest(".qmark, .fs-x")) return; REPLI_MAN[k] = {etat, replie:!f.classList.contains("replie")}; replier(current()); };
     fh.onkeydown = ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); fh.onclick(ev); } };
   });
 }
@@ -6035,23 +6049,38 @@ stage.addEventListener("click", ev => { if(ev.target.id === "lb-stage" && LB.sca
 render();
 storInit().then(() => { mergeCustom(); render(); renderMes(); });
 if(location.hash.startsWith("#f-") && byId[location.hash.slice(3)]) openSheet(location.hash.slice(3));
-/* service worker : à chaque ouverture et à chaque retour dans l'appli, on vérifie s'il existe une
-   version plus récente. Quand elle est arrivée, un bandeau le propose (jamais affiché sinon). */
+/* service worker : on vérifie s'il existe une version plus récente à l'ouverture, à chaque retour
+   dans l'appli et toutes les 2 minutes tant qu'elle est affichée. Dès qu'une nouvelle version
+   commence à se télécharger, un bandeau l'annonce ; il propose de recharger quand elle est prête.
+   Rien ne s'affiche s'il n'y a pas de nouvelle version. */
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) (function(){
   const avait = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if(avait) majBandeau(); });
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if(avait) majBandeau(true); });
   return navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r => {
-    r.update();
-    document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") r.update().catch(() => 0); });
+    const suivre = w => { if(!w || !navigator.serviceWorker.controller) return;
+      majBandeau(w.state === "activated");
+      w.addEventListener("statechange", () => { if(w.state === "activated") majBandeau(true); }); };
+    if(r.installing) suivre(r.installing);
+    if(r.waiting){ majBandeau(true); r.waiting.postMessage && r.waiting.postMessage("skip"); }
+    r.addEventListener("updatefound", () => suivre(r.installing));
+    const verifier = () => { if(document.visibilityState === "visible") r.update().catch(() => 0); };
+    verifier();
+    document.addEventListener("visibilitychange", verifier);
+    setInterval(verifier, 120000);
   });
 })().catch(() => {});
-function majBandeau(){
-  if($("#maj-b")) return;
-  const b = document.createElement("div"); b.id = "maj-b"; b.className = "maj-b"; b.setAttribute("role", "status");
-  b.innerHTML = `<span><b>Nouvelle version de COPROpriétés</b><small>Elle est prête : il suffit de recharger.</small></span>
-    <button class="chip primary" id="maj-go">Mettre à jour</button><button class="chip" id="maj-no" aria-label="Plus tard">Plus tard</button>`;
-  document.body.appendChild(b);
-  $("#maj-go").onclick = () => location.reload();
+function majBandeau(prete){
+  let b = $("#maj-b");
+  if(!b){ b = document.createElement("div"); b.id = "maj-b"; b.className = "maj-b"; b.setAttribute("role", "status");
+    document.body.appendChild(b); }
+  if(b.dataset.prete === "1") return;
+  b.dataset.prete = prete ? "1" : "0";
+  b.innerHTML = prete
+    ? `<span><b>Nouvelle version de COPROpriétés</b><small>Elle est prête : il suffit de recharger.</small></span>
+       <button class="chip primary" id="maj-go">Mettre à jour</button><button class="chip" id="maj-no" aria-label="Plus tard">Plus tard</button>`
+    : `<span><b>Nouvelle version de COPROpriétés</b><small>Téléchargement en cours… garde l'appli ouverte un instant.</small></span>
+       <button class="chip" id="maj-no" aria-label="Masquer">Masquer</button>`;
+  const go = $("#maj-go"); if(go) go.onclick = () => location.reload();
   $("#maj-no").onclick = () => b.remove();
 }
 
@@ -6235,7 +6264,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 171"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 174"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
