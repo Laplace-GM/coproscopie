@@ -1228,8 +1228,8 @@ a.chip{text-decoration:none;display:inline-block}
     </div>
 
     <div class="facet" data-key="forme"><div class="fh"><h2>Forme générale</h2><button class="qmark" data-help="forme" aria-label="Aide : forme">?</button></div><div class="tiles" id="f-forme"></div></div>
-    <div class="facet" data-key="contenu"><div class="fh"><h2>Contenu interne</h2><button class="qmark" data-help="contenu" aria-label="Aide : contenu">?</button></div><div class="tiles" id="f-contenu"></div></div>
     <div class="facet" data-key="surface"><div class="fh"><h2>Coque et surface</h2><button class="qmark" data-help="surface" aria-label="Aide : coque">?</button></div><div class="tiles" id="f-surface"></div></div>
+    <div class="facet" data-key="contenu"><div class="fh"><h2>Contenu interne</h2><button class="qmark" data-help="contenu" aria-label="Aide : contenu">?</button></div><div class="tiles" id="f-contenu"></div></div>
     <div class="facet" data-key="structures"><div class="fh"><h2>Structure remarquable</h2><button class="qmark" data-help="structures" aria-label="Aide : structures">?</button></div><div class="tiles" id="f-structures"></div></div>
     <div class="facet" data-key="couleur"><div class="fh"><h2>Couleur</h2><button class="qmark" data-help="couleur" aria-label="Aide : couleur">?</button></div><div class="tiles" id="f-couleur"></div></div>
     <div class="facet" data-key="groupe"><div class="fh"><h2>Nature de l'élément</h2><button class="qmark" data-help="groupe" aria-label="Aide : nature">?</button></div><div class="chips" id="f-groupe"></div></div>
@@ -1649,8 +1649,8 @@ const $ = s => document.querySelector(s);
 const RES = p => (typeof IMGMAP !== "undefined" && IMGMAP[p]) || p;
 const esc = s => String(s==null ? "" : s).replace(/[&<>"']/g,
   ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-const FACETS = ["hote","forme","contenu","surface","structures","couleur","groupe"];
-const PICTO_FACETS = ["forme","contenu","surface","structures","couleur"];
+const FACETS = ["hote","forme","surface","contenu","structures","couleur","groupe"];
+const PICTO_FACETS = ["forme","surface","contenu","structures","couleur"];
 
 /* ─────────── état ─────────── */
 const S = {hote:new Set(), forme:new Set(), contenu:new Set(), surface:new Set(),
@@ -2075,7 +2075,7 @@ window.openSheet = openSheet;
 /* ─────────── rendu global ─────────── */
 function render(){
   drawFacet("hote", $("#f-hote"), HOTE_LBL);
-  ["forme","contenu","surface","structures","couleur"].forEach(k => drawFacet(k, $("#f-"+k)));
+  ["forme","surface","contenu","structures","couleur"].forEach(k => drawFacet(k, $("#f-"+k)));
   drawFacet("groupe", $("#f-groupe"), GRP_LBL);
   drawTech(); drawTaille();
   $("#size-on").setAttribute("aria-pressed", S.sizeOn);
@@ -6264,7 +6264,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 174"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 175"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
