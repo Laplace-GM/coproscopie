@@ -4784,19 +4784,20 @@ function iaFun(ico, p){
 }
 /* larve : sa hauteur dans l'entonnoir suit l'avancée dans la clé (haut de la page = haut du cône, bas de la page = au-dessus de la pince).
    Au toucher, elle descend calmement de sa place actuelle jusqu'à la place du critère visé, sans repartir du haut. */
-const larveP = y => { const max = document.documentElement.scrollHeight - innerHeight; return max > 0 ? Math.max(0, Math.min(1, y / max)) : 0; };
-/* une seule boucle pour la larve : elle glisse toujours en douceur vers sa place visée, sans jamais sauter ni repartir du haut,
-   même si on touche plusieurs fois de suite ou si la hauteur de la page change pendant le défilement */
-const LV = {p:0, cible:0, raf:0, tap:null, tapT:0};
-function larvePas(){
+/* larve : au premier toucher de l'étiquette, elle descend doucement jusqu'au fond de l'entonnoir et y reste ;
+   elle ne remonte que lorsqu'on revient tout en haut de la clé */
+const LV = {p:0, cible:0, raf:0, t:0, parti:false};
+function larvePas(now){
   LV.raf = 0; const el = $("#cle-suiv"), ico = el && el.querySelector(".ia-fun"); if(!ico) return;
+  const dt = LV.t ? Math.min(0.05, (now - LV.t) / 1000) : 0; LV.t = now;
   const d = LV.cible - LV.p;
-  if(Math.abs(d) < 0.002 || matchMedia("(prefers-reduced-motion: reduce)").matches){ LV.p = LV.cible; el.classList.remove("descend"); iaFun(ico, LV.p); return; }
-  LV.p += Math.sign(d) * Math.max(0.0015, Math.abs(d) * 0.07); if((LV.cible - LV.p) * d < 0) LV.p = LV.cible;
+  if(Math.abs(d) < 0.001 || matchMedia("(prefers-reduced-motion: reduce)").matches){ LV.p = LV.cible; LV.t = 0; el.classList.remove("descend"); iaFun(ico, LV.p); return; }
+  const v = d > 0 ? 1 / 2.6 : 1 / 1.4;   /* descente en 2,6 s, remontée en 1,4 s */
+  LV.p = d > 0 ? Math.min(LV.cible, LV.p + v * dt) : Math.max(LV.cible, LV.p - v * dt);
   el.classList.toggle("descend", d > 0); iaFun(ico, LV.p); LV.raf = requestAnimationFrame(larvePas);
 }
-function larveViser(p){ LV.cible = p; if(!LV.raf) LV.raf = requestAnimationFrame(larvePas); }
-function larveDescendre(btn, y1){ LV.tap = y1; LV.tapT = performance.now(); larveViser(Math.max(LV.cible, larveP(y1))); }
+function larveViser(p){ if(LV.cible === p && !LV.raf) { if(LV.p === p) return; } LV.cible = p; if(!LV.raf){ LV.t = 0; LV.raf = requestAnimationFrame(larvePas); } }
+function larveDescendre(){ larveViser(1); }
 /* profondeur de l'œuf = profondeur de la page : en haut de la page il est à la surface, il coule quand on descend */
 const eprP = y => 1 - Math.max(0, Math.min(1, y / (innerHeight * 4)));
 /* au toucher, l'œuf remonte à son propre rythme (1,8 s, en ralentissant vers la surface) pendant que la page remonte ;
@@ -4846,8 +4847,9 @@ function suivMaj(){
     return; }
   if(el.dataset.mode !== "bas" || !el.querySelector(".ia-fun")) el.innerHTML = `<span class="ico" aria-hidden="true">${icoEntonnoir()}</span><span class="lib"></span>`;
   const lib = el.querySelector(".lib"); if(lib.textContent !== c[1]) lib.textContent = c[1];
-  if(LV.tap != null && (Math.abs(window.scrollY - LV.tap) < 4 || performance.now() - LV.tapT > 1500)) LV.tap = null;
-  if(LV.tap == null) larveViser(larveP(window.scrollY));
+  if(window.scrollY > 200) LV.parti = true;
+  if(window.scrollY < 40 && LV.parti && LV.cible !== 0){ LV.parti = false; larveViser(0); }
+  else if(!LV.raf){ iaFun(el.querySelector(".ia-fun"), LV.p); }
   el.hidden = false; el.dataset.mode = "bas"; el.setAttribute("aria-label", "Aller au critère suivant : " + c[1]);
   el.classList.add("on");
 }
@@ -7708,7 +7710,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && !$(
 window.addEventListener("pageshow", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 278"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 280"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
