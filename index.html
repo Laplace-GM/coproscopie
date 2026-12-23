@@ -1437,6 +1437,12 @@ a.chip{text-decoration:none;display:inline-block}
 .outils-nav .chip .on-n{display:block;font-weight:600;font-size:11.5px;line-height:1.15}
 .outils-nav .chip .on-n small{display:block;font-weight:400;font-size:9.5px;line-height:1.15;margin-top:1px;color:var(--ink2);white-space:nowrap}
 .outils-nav .chip[aria-pressed="true"] .on-n small{color:inherit;opacity:.85}
+
+/* Mon parcours : les citations des personnages en bulle de BD, la pointe vers le dessin */
+.pc-tete{align-items:flex-end;gap:10px}
+.pc-rp{position:relative;background:var(--card);border:1.5px solid var(--sel);border-radius:16px;padding:9px 12px;font-size:14.5px;line-height:1.4;margin-bottom:12px}
+.pc-rp::after{content:"";position:absolute;right:-8px;bottom:18px;width:13px;height:13px;background:var(--card);border-right:1.5px solid var(--sel);border-top:1.5px solid var(--sel);transform:rotate(45deg)}
+.pc-img{border:0;border-radius:0;object-fit:contain;background:none}
 </style>
 </head>
 <body>
@@ -1487,7 +1493,7 @@ a.chip{text-decoration:none;display:inline-block}
       <button id="cle-undo" class="cb-btn ghost cb-undo" aria-label="Annuler le dernier choix" title="Annuler le dernier choix" hidden>↶</button>
       <button id="reset" class="cb-btn ghost">Effacer</button>
     </div>
-    <div class="cle-tete"><img id="cle-tete-img" alt=""><div class="bulle">Alors, qu'est-ce que tu vois au microscope ? Coche ce que tu observes.</div></div>
+    <div class="cle-tete"><img id="cle-tete-img" alt=""><div class="bulle">Alors, qu'est-ce que tu vois au microscope ? Coche ce que tu observes.</div></div>
     <p class="tagline"><b>COPROpriétés</b> — taille, forme, coque, contenu, couleur&nbsp;: l'application pour identifier les propriétés des parasites en coproscopie <button class="i-btn" type="button" data-info="cle" aria-label="Explication">i</button></p>
     
 
@@ -1562,7 +1568,6 @@ a.chip{text-decoration:none;display:inline-block}
       <div class="seg seg-plein seg-cat"><button data-cat="id" aria-pressed="true">Identification</button><button data-cat="labo" aria-pressed="false">Gestes et mots du laboratoire</button></div>
       <div class="qz-lbl">Partie</div>
       <div class="seg seg-plein"><button id="qz-serie" aria-pressed="true">Série de 10</button><button id="qz-libre" aria-pressed="false">Entraînement</button></div>
-      <p class="qz-note qz-note-j">Série de 10 : compte pour médailles, collection et diplômes. Entraînement : sans fin, sans récompense.</p>
       <details class="qz-reglages">
         <summary>Options <span class="qz-opt-res" id="qz-opt-res"></span></summary>
         <div class="qz-opt-id">
@@ -2335,7 +2340,7 @@ function openSheet(id, nav){
     </div>
     ${typeHTML(e)}
     ${champHTML(e)}
-    ${e.tips.length ? `<div class="astuce"><img src="${RES("images/persos/parasito.webp")}" alt=""><div class="bulle"><b>L'astuce du labo</b>${esc(e.tips[0])}</div></div>` : ""}
+    ${e.tips.length ? `<div class="astuce"><img src="${RES("images/persos/parasito.webp")}" alt=""><div class="bulle"><b>L'astuce du labo</b>${esc(insec(e.tips[0]))}</div></div>` : ""}
     ${e.tips.length > 1 ? `<div class="crit"><h2>Autres critères décisifs</h2><ul>${e.tips.slice(1).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
     ${/microfilaire/.test(e.element||"") ? "" : `<div class="chips" style="margin:0 0 12px"><button class="chip primary" onclick="cptAdd('${id}')">${CPT.items.some(x => x.id===id) ? "Compteur : " + CPT.items.find(x => x.id===id).n + " — ouvrir" : "Compter cet élément (McMaster)"}</button><button class="chip" onclick="carnetAjouter('${id}')">Noter dans mon carnet</button></div>`}
     <div class="panel"><h2>Images</h2><div class="gal">${figs.join("")}</div>
@@ -2758,7 +2763,7 @@ function colOuvrir(niv){
   }).join("");
   $("#qz-card").innerHTML = `<div class="qz-body">
       <div class="qz-fmt"><span>Ma collection <button class="i-btn" type="button" data-info="col" aria-label="Explication">i</button></span></div>
-      <div class="pc-tete"><p class="pc-rp">« Certains collectionnent les timbres, moi ce sont les parasites ! À ton tour : trois fois reconnus de suite, et hop, sur l'étagère ! »</p><img class="pc-img" src="${RES("images/parcours/p1.webp")}" alt=""></div>
+      <div class="pc-tete"><p class="pc-rp">« Certains collectionnent les timbres, moi ce sont les parasites ! À ton tour : trois fois reconnus de suite, et hop, sur l'étagère ! »</p><img class="pc-img" src="${RES("images/parcours/p1.webp")}" alt=""></div>
       ${blocs}
       <div class="qz-actions"><button class="chip primary" id="col-ret">← Retour</button></div>
     </div>`;
@@ -2915,7 +2920,7 @@ function diplOuvrir(){
   QZ.cur = null; QZ.explore = false;
   const nd = Object.keys(DIPL).filter(k => DIPL[k]).length, ns = SUCCES.filter(x => SUC[x.id]).length;
   $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Diplômes et succès</span></div>
-    <div class="pc-tete"><p class="pc-rp">« Diplôme, médaille, confettis… et la preuve officielle que tu ne confonds plus un ténia avec un ver de terre ! Un 9 sur 10 en série, et c'est ton nom sur le parchemin ! »</p><img class="pc-img" src="${RES("images/parcours/p3.webp")}" alt=""></div>
+    <div class="pc-tete"><p class="pc-rp">« Diplôme, médaille, confettis… et la preuve officielle que tu ne confonds plus un ténia avec un ver de terre ! Un 9 sur 10 en série, et c'est ton nom sur le parchemin ! »</p><img class="pc-img" src="${RES("images/parcours/p3.webp")}" alt=""></div>
     <p class="dp-compte">${nd} / ${NIV_ORDRE.length * 2} diplômes – ${ns} / ${SUCCES.length} succès</p>
     <div class="qz-lbl">Diplômes <small>· touche une médaille d'or pour voir le diplôme</small></div>
     <div class="dp-grille"><span></span>${NIV_ORDRE.map(k => `<span class="dp-col">${NIVEAUX[k].lbl}</span>`).join("")}
@@ -4093,7 +4098,7 @@ function maitriseOuvrir(){
   qzVue(true);
   QZ.cur = null; QZ.mode = null;
   $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Ma carte de maîtrise <button class="i-btn" type="button" data-info="mait" aria-label="Explication">i</button></span></div>
-      <div class="pc-tete"><p class="pc-rp">« Œuf de trichure : maîtrisé. Ookyste : maîtrisé. Boire mon café chaud : toujours pas. Une case passe au vert à 80 % de bonnes réponses. »</p><img class="pc-img" src="${RES("images/parcours/p2.webp")}" alt=""></div>
+      <div class="pc-tete"><p class="pc-rp">« Œuf de trichure : maîtrisé. Ookyste : maîtrisé. Boire mon café chaud : toujours pas. Une case passe au vert à 80 % de bonnes réponses. »</p><img class="pc-img" src="${RES("images/parcours/p2.webp")}" alt=""></div>
       <div class="mt-leg">${[0,1,2,3].map(n => `<span><i class="mt${n}"></i>${MAIT_LBL[n]}</span>`).join("")}</div>
       ${MT_BLOCS.map((B, bi) => `<div class="qz-lbl mt-bloc">${esc(B.titre)}${B.sous ? `<small>${esc(B.sous)}</small>` : ""}</div>
         <div class="mt-grid">${B.th.map((t, i) => mtCase(t, `data-mt="${bi}.${i}"`)).join("")}</div>`).join("")}
@@ -4337,7 +4342,7 @@ const INFO = {
 function infoOuvrir(btn){
   const it = INFO[btn.dataset.info]; if(!it) return;
   const txt = typeof it[1] === "function" ? it[1]() : it[1];
-  popOuvrir(btn, `<div><b>${esc(it[0])}</b>${it[2] ? txt : `<p>${esc(txt)}</p>`}</div>`, it[0]);
+  popOuvrir(btn, `<div><b>${esc(it[0])}</b>${it[2] ? insec(txt) : `<p>${esc(insec(txt))}</p>`}</div>`, it[0]);
   if(it[3]){ const p = document.querySelector(".sx-pop"); if(p){ p.classList.add("pop-" + it[3]); const r = btn.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight; p.style.left = Math.max(8, (innerWidth - w) / 2) + "px"; let y = r.bottom + 6; if(y + h > innerHeight - 70) y = Math.max(8, innerHeight - 70 - h); p.style.top = y + "px"; } }
 }
 document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-info],[data-glo],[data-dpx]"); if(!t) return; ev.preventDefault(); ev.stopPropagation(); popDe(t); }, true);
@@ -4402,6 +4407,8 @@ function suivMaj(){
 const suivPlan = () => { if(!SUIV_RAF) SUIV_RAF = requestAnimationFrame(suivMaj); };
 window.addEventListener("scroll", suivPlan, {passive:true}); window.addEventListener("resize", suivPlan);
 
+/* espaces insécables avant ! ? : ; » % et après « : la ponctuation ne part jamais seule à la ligne */
+const insec = t => String(t).replace(/ ([!?:;»%])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 /* ═══ PRÉSENTATIONS : la technicienne montre un élément sur fond assombri, une seule fois par écran ═══ */
 const TOURS = {
   accueil:[{sel:"#ac-cle", img:"tech_coucou", txt:"Bienvenue dans COPROpriétés ! Pour identifier ce que tu vois au microscope, commence par la clé de détermination."}],
@@ -4446,7 +4453,7 @@ function tourEtape(){
     let img = et.img; if(img === "auto" || img === "haut_enth" || img === "cote_mal") img = enBas ? (img === "haut_enth" ? "tech_haut_enth" : img === "cote_mal" ? "tech_cote_mal" : "tech_haut") : "tech_bas";
     const der = T.i === T.etapes.length - 1;
     const bx = document.createElement("div"); bx.className = "tour-boite " + (enBas ? "sous" : "dessus"); bx.setAttribute("role", "dialog"); bx.setAttribute("aria-live", "polite");
-    bx.innerHTML = `<img src="${RES("images/persos/" + img + ".webp")}" alt=""><div class="tour-bulle"><p>${esc(et.txt)}</p>
+    bx.innerHTML = `<img src="${RES("images/persos/" + img + ".webp")}" alt=""><div class="tour-bulle"><p>${esc(insec(et.txt))}</p>
       <div class="tour-act">${T.etapes.length > 1 && !der ? `<button class="tour-passer" type="button">Passer</button>` : ""}<button class="tour-ok" type="button">${der ? "Compris !" : `Suivant (${T.i + 1}/${T.etapes.length})`}</button></div></div>`;
     document.body.appendChild(bx);
     if(enBas) bx.style.top = Math.min(innerHeight - bx.offsetHeight - 8, r.bottom + 14) + "px";
@@ -7072,7 +7079,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && !$(
 window.addEventListener("pageshow", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 230"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 233"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
