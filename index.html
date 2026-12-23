@@ -1344,6 +1344,13 @@ a.chip{text-decoration:none;display:inline-block}
 
 .dp-sep{width:55%;margin:16px auto 4px;border:0;border-top:1.5px solid var(--line)}
 .dp-sep+.qz-lbl{margin-top:10px!important}
+
+.sx-onglets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0 8px}
+.sx-onglet{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.sx-onglet b{font-size:13px;line-height:1.15}
+.sx-onglet small{font-size:11px;color:var(--ink2)}
+.sx-onglet[aria-selected="true"]{background:var(--sel);border-color:var(--sel);color:var(--on,#fff)}
+.sx-onglet[aria-selected="true"] small{color:inherit;opacity:.85}
 </style>
 </head>
 <body>
@@ -2783,7 +2790,10 @@ function diplOuvrir(){
   const nom = $("#dp-nom"); nom.onchange = () => lsSet("copro-prenom", nom.value.trim().slice(0, 30));
   document.querySelectorAll("[data-dv]").forEach(b => b.onclick = () => { lsSet("copro-prenom", nom.value.trim().slice(0, 30)); diplVoir(b.dataset.dv); });
   $("#dp-ret").onclick = () => { sxFermer(); qzRetour(); };
-  document.querySelectorAll("[data-sx]").forEach(b => b.onclick = () => sxDetail(b.dataset.sx));
+  const sxLier = () => document.querySelectorAll("[data-sx]").forEach(b => b.onclick = () => sxDetail(b.dataset.sx));
+  document.querySelectorAll("[data-sxcat]").forEach(b => b.onclick = () => { sxFermer(); SX_CAT = b.dataset.sxcat;
+    document.querySelectorAll("[data-sxcat]").forEach(x => x.setAttribute("aria-selected", x === b)); $("#sx-grille").innerHTML = sxGrille(SX_CAT); sxLier(); });
+  sxLier();
   window.scrollTo(0, 0);
 }
 function diplPoints(g, cx, cy, r, n, rnd, bord){
@@ -2795,45 +2805,107 @@ function diplPoints(g, cx, cy, r, n, rnd, bord){
 async function diplDessiner(d, key){
   const niv = ckNiv(key), labo = ckCat(key) === "labo";
   const prenom = (lsGet("copro-prenom") || "").trim();
-  try{ await Promise.all(["600 76px Spectral", "italic 400 40px Spectral", "400 40px Spectral"].map(f => document.fonts.load(f))); }catch(_){}
+  try{ await Promise.all(["600 76px Spectral", "italic 400 40px Spectral", "400 40px Spectral", "italic 600 42px Spectral"].map(f => document.fonts.load(f))); }catch(_){}
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
-  const g = c.getContext("2d"), ink = "#1C1B19", ink2 = "#6B6862", lug = "#8F5A14", rnd = rngGraine("diplome");
-  g.fillStyle = "#FBF8F0"; g.fillRect(0, 0, W, H);
-  g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(52, 52, W - 104, H - 104);
-  g.lineWidth = 1.2; g.strokeRect(68, 68, W - 136, H - 136);
-  g.fillStyle = ink;
-  for(let x = 92; x <= W - 92; x += 16){ [92, H - 92].forEach(y => { g.beginPath(); g.arc(x, y, 1.6, 0, Math.PI * 2); g.fill(); }); }
-  for(let y = 108; y < H - 92; y += 16){ [92, W - 92].forEach(x => { g.beginPath(); g.arc(x, y, 1.6, 0, Math.PI * 2); g.fill(); }); }
-  /* l'œuf à quatre blastomères, en pointillé */
-  const ex = W / 2, ey = 300;
-  g.lineWidth = 5; g.beginPath(); g.ellipse(ex, ey, 128, 96, 0, 0, Math.PI * 2); g.stroke();
-  g.lineWidth = 1.5; g.beginPath(); g.ellipse(ex, ey, 116, 85, 0, 0, Math.PI * 2); g.stroke();
-  [[-30, -25], [30, -25], [-30, 25], [30, 25]].forEach(([dx, dy]) => {
-    g.lineWidth = 2; g.beginPath(); g.arc(ex + dx, ey + dy, 27, 0, Math.PI * 2); g.stroke();
-    diplPoints(g, ex + dx, ey + dy, 25, 120, rnd, true);
-  });
+  const g = c.getContext("2d"), rnd = rngGraine("diplome" + key);
+  const COUL = {decouverte:["#2F6B4F","#DCEBDF"], debutant:["#2C5A8C","#DCE6F2"], confirme:["#7A2E5E","#F0DDE8"], expert:["#9A6A12","#F4E6C4"]};
+  const [acc, accS] = COUL[niv] || COUL.expert, ink = "#221E18", ink2 = "#6E665A";
+  /* papier : fond crème, grain et légère vignette */
+  g.fillStyle = "#F7F0DF"; g.fillRect(0, 0, W, H);
+  const im = g.getImageData(0, 0, W, H), px = im.data;
+  for(let i = 0; i < px.length; i += 4){ const y = (i / 4 / W) | 0, x = (i / 4) % W, dx = (x - W / 2) / W, dy = (y - H / 2) / H;
+    const v = (rnd() - .5) * 10 - (dx * dx + dy * dy) * 70; px[i] += v; px[i + 1] += v; px[i + 2] += v * 1.2; }
+  g.putImageData(im, 0, 0);
+  /* cadre : filet épais couleur du niveau, filet fin, frise pointillée */
+  g.strokeStyle = acc; g.lineWidth = 10; g.strokeRect(46, 46, W - 92, H - 92);
+  g.strokeStyle = ink; g.lineWidth = 1.4; g.strokeRect(64, 64, W - 128, H - 128); g.strokeRect(72, 72, W - 144, H - 144);
+  g.fillStyle = acc;
+  for(let x = 120; x <= W - 120; x += 14){ [92, H - 92].forEach(y => { g.beginPath(); g.arc(x, y, 1.7, 0, 7); g.fill(); }); }
+  for(let y = 120; y <= H - 120; y += 14){ [92, W - 92].forEach(x => { g.beginPath(); g.arc(x, y, 1.7, 0, 7); g.fill(); }); }
+  /* coins : un petit œuf pointillé différent dans chaque coin */
+  const coin = (cx, cy, k) => { g.save(); g.translate(cx, cy); g.strokeStyle = ink; g.fillStyle = ink; g.lineWidth = 2;
+    if(k === 0){ g.beginPath(); g.ellipse(0, 0, 24, 13, 0, 0, 7); g.stroke(); [[-26,0],[26,0]].forEach(([x]) => { g.beginPath(); g.ellipse(x, 0, 4, 5, 0, 0, 7); g.fill(); }); diplPoints(g, 0, 0, 10, 40, rnd, false); }
+    if(k === 1){ g.beginPath(); g.arc(0, 0, 20, 0, 7); g.stroke(); for(let a = 0; a < 6.28; a += .5){ g.beginPath(); g.arc(Math.cos(a) * 17, Math.sin(a) * 17, 1.6, 0, 7); g.fill(); } diplPoints(g, 0, 0, 12, 45, rnd, false); }
+    if(k === 2){ g.beginPath(); g.ellipse(0, 0, 22, 15, 0, 0, 7); g.stroke(); [[-6,-4],[6,-4],[-6,5],[6,5]].forEach(([x,y]) => { g.beginPath(); g.arc(x, y, 5, 0, 7); g.stroke(); }); }
+    if(k === 3){ g.beginPath(); g.ellipse(0, 0, 16, 11, 0, 0, 7); g.stroke(); g.beginPath(); g.ellipse(0, 0, 11, 7, 0, 0, 7); g.setLineDash([2, 3]); g.stroke(); g.setLineDash([]); }
+    g.restore(); };
+  coin(112, 112, 0); coin(W - 112, 112, 1); coin(112, H - 112, 2); coin(W - 112, H - 112, 3);
+  /* en-tête */
   g.textAlign = "center"; g.textBaseline = "alphabetic";
-  g.fillStyle = ink; g.font = "600 78px Spectral"; g.fillText("COPROpriétés", W / 2, 530);
-  g.fillStyle = ink2; g.font = "italic 34px Spectral"; g.fillText("taille, forme, coque, contenu, couleur", W / 2, 580);
-  g.strokeStyle = lug; g.lineWidth = 2; g.beginPath(); g.moveTo(W / 2 - 90, 630); g.lineTo(W / 2 + 90, 630); g.stroke();
-  g.fillStyle = ink; g.font = "400 46px Spectral"; g.fillText(labo ? "Diplôme de laboratoire" : "Diplôme de microscopiste", W / 2, 715);
-  g.fillStyle = ink2; g.font = "italic 36px Spectral"; g.fillText(prenom ? "décerné à" : "décerné au porteur de ce téléphone", W / 2, 785);
-  if(prenom){
-    let fs = 104; g.font = `italic 400 ${fs}px Spectral`;
-    while(g.measureText(prenom).width > W - 260 && fs > 50){ fs -= 4; g.font = `italic 400 ${fs}px Spectral`; }
-    g.fillStyle = ink; g.fillText(prenom, W / 2, 900);
-  }
-  g.fillStyle = lug; g.font = "600 58px Spectral"; g.fillText("Niveau " + NIVEAUX[niv].lbl, W / 2, 1015);
-  g.fillStyle = ink2; g.font = "400 32px Spectral";
-  g.fillText(`${labo ? "Gestes et mots du laboratoire" : DIPL_TXT[niv]} · ${d.score} / 10`, W / 2, 1075);
-  g.fillText(`le ${d.date}`, W / 2, 1125);
-  g.fillStyle = ink; g.font = "400 26px 'Public Sans', sans-serif"; g.fillText("laplace-gm.github.io/coproscopie", W / 2, 1222);
+  g.fillStyle = ink2; g.font = "italic 30px Spectral"; g.fillText("Laboratoire de parasitologie · COPROpriétés", W / 2, 190);
+  g.fillStyle = ink; g.font = "600 112px Spectral"; g.fillText("Diplôme", W / 2, 320);
+  g.fillStyle = acc; g.font = "italic 400 46px Spectral"; g.fillText(labo ? "de technicien de laboratoire" : "de microscopiste", W / 2, 382);
+  /* ornement : deux filets et un losange */
+  g.strokeStyle = acc; g.lineWidth = 2; [[-1],[1]].forEach(([s]) => { g.beginPath(); g.moveTo(W / 2 + s * 24, 430); g.lineTo(W / 2 + s * 190, 430); g.stroke(); });
+  g.fillStyle = acc; g.beginPath(); g.moveTo(W / 2, 420); g.lineTo(W / 2 + 10, 430); g.lineTo(W / 2, 440); g.lineTo(W / 2 - 10, 430); g.fill();
+  g.fillStyle = ink2; g.font = "italic 36px Spectral"; g.fillText(prenom ? "décerné à" : "décerné au porteur de ce téléphone", W / 2, 510);
+  if(prenom){ let fs = 120; g.font = `italic 400 ${fs}px Spectral`;
+    while(g.measureText(prenom).width > W - 300 && fs > 50){ fs -= 4; g.font = `italic 400 ${fs}px Spectral`; }
+    g.fillStyle = ink; g.fillText(prenom, W / 2, 640);
+    const w = Math.min(g.measureText(prenom).width + 80, W - 260); g.strokeStyle = ink2; g.lineWidth = 1; g.beginPath(); g.moveTo(W / 2 - w / 2, 668); g.lineTo(W / 2 + w / 2, 668); g.stroke(); }
+  g.fillStyle = ink; g.font = "400 36px Spectral"; g.fillText(`Note de ${d.score} / 10 · le ${d.date}`, W / 2, 735);
+  if(d.score >= 10){ g.fillStyle = acc; g.font = "italic 600 42px Spectral"; g.fillText("avec mention", W / 2, 792); }
+  /* bandeau du niveau */
+  g.fillStyle = accS; g.strokeStyle = acc; g.lineWidth = 2;
+  const bw = 440, by = 830; g.beginPath(); g.moveTo(W / 2 - bw / 2 - 30, by); g.lineTo(W / 2 + bw / 2 + 30, by); g.lineTo(W / 2 + bw / 2, by + 40); g.lineTo(W / 2 + bw / 2 + 30, by + 80); g.lineTo(W / 2 - bw / 2 - 30, by + 80); g.lineTo(W / 2 - bw / 2, by + 40); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = acc; g.font = "600 50px Spectral"; g.fillText("Niveau " + NIVEAUX[niv].lbl, W / 2, by + 58);
+  /* sceau : rosace dentelée couleur du niveau, œuf à quatre blastomères au centre, rubans */
+  const sx = W / 2, sy = 1040;
+  g.fillStyle = acc;
+  [[-1],[1]].forEach(([s]) => { g.beginPath(); g.moveTo(sx + s * 20, sy + 40); g.lineTo(sx + s * 62, sy + 150); g.lineTo(sx + s * 44, sy + 136); g.lineTo(sx + s * 34, sy + 160); g.lineTo(sx + s * 0, sy + 60); g.fill(); });
+  g.beginPath(); for(let i = 0; i < 48; i++){ const a = i / 48 * Math.PI * 2, r = i % 2 ? 92 : 100; g.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } g.closePath(); g.fill();
+  g.strokeStyle = accS; g.lineWidth = 2; g.beginPath(); g.arc(sx, sy, 78, 0, 7); g.stroke(); g.setLineDash([3, 5]); g.beginPath(); g.arc(sx, sy, 70, 0, 7); g.stroke(); g.setLineDash([]);
+  g.lineWidth = 3; g.beginPath(); g.ellipse(sx, sy, 44, 33, 0, 0, 7); g.stroke();
+  g.fillStyle = accS; [[-11,-9],[11,-9],[-11,9],[11,9]].forEach(([dx, dy]) => { g.lineWidth = 1.6; g.beginPath(); g.arc(sx + dx, sy + dy, 10, 0, 7); g.stroke(); diplPoints(g, sx + dx, sy + dy, 9, 26, rnd, true); });
+  /* signatures */
+  const roleTxt = (x, role) => { g.strokeStyle = ink2; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 125, 1130); g.lineTo(x + 125, 1130); g.stroke();
+    g.fillStyle = ink2; g.font = "italic 24px Spectral"; role.forEach((l, i) => g.fillText(l, x, 1162 + i * 28)); };
+  /* le chef de labo : « OL » d'un seul geste, même plume que le professeur — le O est un œuf larvé (coque, larve enroulée dedans),
+     la larve sort de la coque et devient la boucle du L, qui file en paraphe */
+  const sigChef = x => {
+    const P = [], cx = 40, cy = -2;
+    /* la larve s'enroule du centre vers l'extérieur ; le dernier tour, à pleine taille, devient la coque */
+    for(let t = 0; t <= 1; t += .004){ const a = (1 - t) * Math.PI * 2 * 3.1, rr = t < .55 ? .18 + .62 * (t / .55) : 1;
+      P.push([cx + 42 * rr * Math.cos(a), cy + 32 * rr * Math.sin(a)]); }
+    const C = [P[P.length - 1], [92, -16], [106, -38], [112, -48], [106, -50], [96, -30], [90, 0], [88, 20], [98, 26], [114, 18], [134, 22], [160, 28], [196, 22], [224, 10]];
+    for(let i = 0; i < C.length - 1; i++){ const p0 = C[Math.max(0, i - 1)], p1 = C[i], p2 = C[i + 1], p3 = C[Math.min(C.length - 1, i + 2)];
+      for(let t = 0; t < 1; t += .05){ const t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => .5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        P.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); } }
+    const X = p => x - 118 + p[0] - p[1] * .28, Y = p => 1084 + p[1] * .82;
+    g.strokeStyle = ink; g.lineCap = "round"; g.lineJoin = "round";
+    for(let i = 1; i < P.length; i++){ const t = i / P.length, x0 = X(P[i - 1]), y0 = Y(P[i - 1]), x1 = X(P[i]), y1 = Y(P[i]);
+      const desc = Math.max(0, (y1 - y0) / (Math.hypot(x1 - x0, y1 - y0) || 1));
+      g.lineWidth = (1.2 + 3.4 * desc) * (t > .8 ? Math.max(.25, 1 - (t - .8) / .2) : 1);
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); } };
+  /* le professeur : « GM » d'un geste rapide et penché, plein sur les descentes (plume), queue de larve qui file en paraphe sous les lettres */
+  const sigProf = x => {
+    const C = [[58,-30],[40,-40],[16,-30],[2,-6],[8,18],[30,26],[50,14],[56,-2],[54,20],[44,50],[30,58],[24,46],[40,30],[62,18],
+               [72,-30],[80,-36],[84,-10],[88,22],[96,-30],[104,-36],[108,-8],[112,22],[120,26],[134,12],
+               [150,18],[176,26],[200,24],[222,14],[236,4]];
+    const P = [];
+    for(let i = 0; i < C.length - 1; i++){ const p0 = C[Math.max(0, i - 1)], p1 = C[i], p2 = C[i + 1], p3 = C[Math.min(C.length - 1, i + 2)];
+      for(let t = 0; t < 1; t += .05){ const t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => .5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        P.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); } }
+    const X = p => x - 118 + p[0] - p[1] * .28, Y = p => 1084 + p[1] * .82;
+    g.strokeStyle = ink; g.fillStyle = ink; g.lineCap = "round"; g.lineJoin = "round";
+    for(let i = 1; i < P.length; i++){ const t = i / P.length, x0 = X(P[i - 1]), y0 = Y(P[i - 1]), x1 = X(P[i]), y1 = Y(P[i]);
+      const desc = Math.max(0, (y1 - y0) / (Math.hypot(x1 - x0, y1 - y0) || 1));
+      g.lineWidth = (1.2 + 3.6 * desc) * (t > .78 ? Math.max(.25, 1 - (t - .78) / .22) : 1) + (t < .04 ? 2.5 * (1 - t / .04) : 0);
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+    g.beginPath(); g.arc(X(P[0]), Y(P[0]), 3.6, 0, 7); g.fill();
+    /* épine dorsale au bout de la queue, comme la L1 d'Aelurostrongylus ou d'Angiostrongylus */
+    const n = P.length - 1, ex = X(P[n]), ey = Y(P[n]), px = X(P[n - 3]), py = Y(P[n - 3]), ang = Math.atan2(ey - py, ex - px);
+    const kx = ex - Math.cos(ang) * 9, ky = ey - Math.sin(ang) * 9, sa = ang - 2.35;
+    g.beginPath(); g.moveTo(kx + Math.cos(ang + 1.57) * 1.8, ky + Math.sin(ang + 1.57) * 1.8);
+    g.lineTo(kx + Math.cos(sa) * 17, ky + Math.sin(sa) * 17); g.lineTo(kx - Math.cos(ang + 1.57) * 1.8, ky - Math.sin(ang + 1.57) * 1.8); g.closePath(); g.fill(); };
+  sigChef(250); roleTxt(250, ["Le chef", "de laboratoire"]); sigProf(W - 250); roleTxt(W - 250, ["Le professeur", "de parasitologie"]);
+  g.fillStyle = ink2; g.font = "400 22px 'Public Sans', sans-serif"; g.fillText("laplace-gm.github.io/coproscopie", W / 2, 1248);
   return c.toDataURL("image/png");
 }
 async function diplVoir(key){
   qzVue(true);
   const d = DIPL[key]; if(!d) return;
-  const niv = ckNiv(key), nom = `${ckCat(key) === "labo" ? "Labo" : "Identification"} ${NIVEAUX[niv].lbl}`;
+  const niv = ckNiv(key), nom = `${ckCat(key) === "labo" ? "Technicien de laboratoire" : "Microscopiste"} ${NIVEAUX[niv].lbl}`;
   QZ.cur = null;
   $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Diplôme ${nom}</span></div><p class="qz-q">Préparation du diplôme…</p></div>`;
   const url = await diplDessiner(d, key);
@@ -4055,14 +4127,20 @@ function statsReponse(Q, juste){
   else STATS.suite = 0;
   statsSave();
 }
+let SX_CAT = "Quiz";
 function succesHTML(){
   const n = SUCCES.filter(s => SUC[s.id]).length;
+  if(!SX_CATS.some(([c]) => c === SX_CAT)) SX_CAT = "Quiz";
   return `<div class="qz-lbl" style="margin-top:16px">Succès · ${n} / ${SUCCES.length}</div>
     <div class="sx-barre"><i style="width:${Math.round(n / SUCCES.length * 100)}%"></i></div>
-    ${SX_CATS.map(([c, titre]) => { const l = SUCCES.filter(s => s.cat === c), k = l.filter(s => SUC[s.id]).length;
-      return `<div class="sx-cat">${titre} <small>${k} / ${l.length}</small></div><div class="sx-grille">${l.map(s => { const ok = !!SUC[s.id]; let a = 0, b = 0; try{ [a, b] = s.p(); }catch(_){}
-        const cache = s.secret && !ok, pc = b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0;
-        return `<button class="sx-b${ok ? " ok" : ""}${cache ? " sec" : ""}" data-sx="${s.id}">${cache ? `<span class="sx-q">?</span>` : medSVG(ok ? "o" : "a", 26)}<span class="sx-n">${cache ? "???" : esc(s.nom)}</span>${!ok && !cache && b > 1 && pc > 0 ? `<i class="sx-pg"><i style="width:${pc}%"></i></i>` : ""}</button>`; }).join("")}</div>`; }).join("")}`;
+    <div class="sx-onglets" role="tablist">${SX_CATS.map(([c, titre]) => { const l = SUCCES.filter(s => s.cat === c), k = l.filter(s => SUC[s.id]).length;
+      return `<button type="button" role="tab" class="sx-onglet" data-sxcat="${c}" aria-selected="${c === SX_CAT}"><b>${titre}</b><small>${k} / ${l.length}</small></button>`; }).join("")}</div>
+    <div class="sx-grille" id="sx-grille">${sxGrille(SX_CAT)}</div>`;
+}
+function sxGrille(c){
+  return SUCCES.filter(s => s.cat === c).map(s => { const ok = !!SUC[s.id]; let a = 0, b = 0; try{ [a, b] = s.p(); }catch(_){}
+    const cache = s.secret && !ok, pc = b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0;
+    return `<button class="sx-b${ok ? " ok" : ""}${cache ? " sec" : ""}" data-sx="${s.id}">${cache ? `<span class="sx-q">?</span>` : medSVG(ok ? "o" : "a", 26)}<span class="sx-n">${cache ? "???" : esc(s.nom)}</span>${!ok && !cache && b > 1 && pc > 0 ? `<i class="sx-pg"><i style="width:${pc}%"></i></i>` : ""}</button>`; }).join("");
 }
 function popOuvrir(anchor, html, label){
   sxFermer();
@@ -6703,7 +6781,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 210"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 212"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
