@@ -1362,6 +1362,16 @@ a.chip{text-decoration:none;display:inline-block}
 .sx-pop.pop-large .mi-fig-w{margin:6px 0 0}
 .sx-pop.pop-large .mi-fig{max-width:200px}
 .sx-pop.pop-large .mi-etapes li{font-size:13px;margin:4px 0}
+
+/* clé : étiquette « critère suivant » */
+#cle-suiv{position:fixed;left:50%;bottom:calc(var(--tabbar-h, 64px) + 10px + env(safe-area-inset-bottom, 0px));z-index:35;transform:translate(-50%, 8px);opacity:0;pointer-events:none;
+  display:inline-flex;align-items:center;gap:6px;max-width:calc(100vw - 40px);padding:5px 13px 5px 11px;border-radius:var(--r-pill);
+  border:1px solid var(--line);background:color-mix(in srgb, var(--card) 82%, transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  color:var(--ink2);font:inherit;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
+  transition:opacity .25s ease, transform .25s ease}
+#cle-suiv span{color:var(--sel);font-weight:700}
+#cle-suiv.on{opacity:1;transform:translate(-50%, 0);pointer-events:auto}
+@media (prefers-reduced-motion: reduce){#cle-suiv{transition:none}}
 </style>
 </head>
 <body>
@@ -2294,11 +2304,12 @@ function openSheet(id){
   $("#sheet").dataset.id = id; $("#sheet").hidden = false; $("#sheet").scrollTop = 0;
   document.body.style.overflow = "hidden";
 }
-function closeSheet(){ sxFermer(); $("#lb").hidden = true; $("#sheet").hidden = true; document.body.style.overflow = ""; }
+function closeSheet(){ sxFermer(); setTimeout(suivPlan, 50); $("#lb").hidden = true; $("#sheet").hidden = true; document.body.style.overflow = ""; }
 window.openSheet = openSheet;
 
 /* ─────────── rendu global ─────────── */
 function render(){
+  setTimeout(suivPlan, 0);
   drawFacet("hote", $("#f-hote"), HOTE_LBL);
   ["forme","surface","contenu","structures","couleur"].forEach(k => drawFacet(k, $("#f-"+k)));
   drawFacet("groupe", $("#f-groupe"), GRP_LBL);
@@ -2784,7 +2795,7 @@ function diplCreer(score){
   diplVoir(ck());
 }
 function diplOuvrir(){
-  qzVue(true);
+  qzVue(true); QZ.dpVoir = false;
   QZ.mode = null; clearInterval(QZ.defiT);
   QZ.cur = null; QZ.explore = false;
   const nd = Object.keys(DIPL).filter(k => DIPL[k]).length, ns = SUCCES.filter(x => SUC[x.id]).length;
@@ -2809,6 +2820,7 @@ function diplOuvrir(){
   document.querySelectorAll("[data-sxcat]").forEach(b => b.onclick = () => { sxFermer(); SX_CAT = b.dataset.sxcat;
     document.querySelectorAll("[data-sxcat]").forEach(x => x.setAttribute("aria-selected", x === b)); $("#sx-grille").innerHTML = sxGrille(SX_CAT); sxLier(); });
   sxLier();
+  try{ navSync(); }catch(_){}
   window.scrollTo(0, 0);
 }
 function diplPoints(g, cx, cy, r, n, rnd, bord){
@@ -2921,7 +2933,7 @@ async function diplVoir(key){
   qzVue(true);
   const d = DIPL[key]; if(!d) return;
   const niv = ckNiv(key), nom = `${ckCat(key) === "labo" ? "Technicien de laboratoire" : "Microscopiste"} ${NIVEAUX[niv].lbl}`;
-  QZ.cur = null;
+  QZ.cur = null; QZ.dpVoir = true;
   $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Diplôme ${nom}</span></div><p class="qz-q">Préparation du diplôme…</p></div>`;
   const url = await diplDessiner(d, key);
   $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Diplôme ${nom}</span></div>
@@ -2929,8 +2941,8 @@ async function diplVoir(key){
     <div class="qz-actions"><button class="chip primary" id="dp-share">Partager</button>
       <a class="chip" id="dp-dl" download="Diplome COPROprietes ${nom}.png" href="${url}">Enregistrer l'image</a>
       <button class="chip" id="dp-liste">Mes diplômes</button><button class="chip" id="dp-ret">← Retour</button></div></div>`;
-  $("#dp-ret").onclick = () => { qzRetour(); };
-  $("#dp-liste").onclick = diplOuvrir;
+  $("#dp-ret").onclick = () => { QZ.dpVoir = false; diplOuvrir(); };
+  $("#dp-liste").onclick = () => { QZ.dpVoir = false; diplOuvrir(); };
   $("#dp-share").onclick = async () => {
     try{
       const blob = await (await fetch(url)).blob(), f = new File([blob], `Diplome COPROprietes ${nom}.png`, {type:"image/png"});
@@ -2941,6 +2953,7 @@ async function diplVoir(key){
     }catch(err){ if(err && err.name === "AbortError") return; }
     $("#dp-dl").click();
   };
+  try{ navSync(); }catch(_){}
   window.scrollTo(0, 0);
 }
 Object.assign(window, {qzNiveau, colOuvrir, piegesOuvrir, piegeQuitter, jourOuvrir, diplCreer, diplVoir, diplOuvrir});
@@ -3181,23 +3194,34 @@ QB.trous = () => {
 
 /* ═══ GRADES : la carrière au labo (des mois de pratique, pas des heures) ═══ */
 /* paliers calibrés pour ~1 mois en jouant chaque jour jusqu'à la limite (8/10 de moyenne, un niveau de plus chaque semaine) */
-const GRADES = [["Stagiaire", 0], ["Agent technique", 25], ["Technicien", 120], ["Assistant ingénieur", 320], ["Ingénieur", 800],
-  ["Ingénieur supérieur", 1600], ["Parasitologue", 2700], ["Professeur de parasitologie", 4400]];
+const GRADES = [["Stagiaire", 0], ["Adjoint technique", 50], ["Technicien", 100], ["Assistant ingénieur", 300], ["Ingénieur", 800],
+  ["Ingénieur de recherche", 1500], ["Parasitologue", 2500], ["Professeur de parasitologie", 4500]];
 const XP_SERIES_JOUR = 5, XP_CAS_JOUR = 3;
 const XP_REP = {decouverte:1, debutant:2, confirme:3, expert:4}, XP_MED = {b:3, a:6, o:10};
 const gradeDe = xp => { let i = 0; GRADES.forEach((g, k) => { if(xp >= g[1]) i = k; }); return i; };
-function xpMigrer(){ if(STATS.xpv !== 2){ if(STATS.xp) STATS.xp = Math.round(STATS.xp / 5); STATS.xpv = 2; statsSave(); } }
+function xpMigrer(){
+  if(!STATS.xpv || STATS.xpv < 2){ if(STATS.xp) STATS.xp = Math.round(STATS.xp / 5); STATS.xpv = 2; statsSave(); }
+  /* paliers arrondis (version 216) : personne ne redescend de grade */
+  if(STATS.xpv === 2){ const avant = [0, 25, 120, 320, 800, 1600, 2700, 4400], xp = STATS.xp || 0; let i = 0; avant.forEach((v, k) => { if(xp >= v) i = k; });
+    if(xp < GRADES[i][1]) STATS.xp = GRADES[i][1]; STATS.xpv = 3; statsSave(); } }
 function xpJour(){ xpMigrer(); const j = new Date().toLocaleDateString("fr-CA"); if(!STATS.xpJ || STATS.xpJ.j !== j) STATS.xpJ = {j, s:0, c:0}; return STATS.xpJ; }
-/* une série ne rapporte des points que si elle fait partie des 5 premières du jour */
+/* pas de plafond : les 5 premières séries du jour rapportent tous leurs points, les 5 suivantes la moitié, puis un quart ;
+   même principe pour les cas cliniques (3 à plein tarif, 3 à moitié, puis un quart) */
+const xpTarif = (k, n) => k < n ? 1 : k < 2 * n ? .5 : .25;
+const xpTarifTxt = t => t === 1 ? "tous ses points" : t === .5 ? "la moitié des points" : "un quart des points";
+/* les niveaux faciles rapportent moins quand on monte en grade */
+const XP_NIV_LIM = {decouverte:[2, 4], debutant:[4, 6], confirme:[6, 8], expert:[99, 99]};
+function xpNivF(niv){ const gi = gradeDe(STATS.xp || 0), l = XP_NIV_LIM[niv] || [99, 99]; return gi < l[0] ? 1 : gi < l[1] ? .5 : .15; }
 function xpSerieCompte(){
-  if(QZ.res.xpOk == null){ const J = xpJour(); QZ.res.xpOk = J.s < XP_SERIES_JOUR; if(QZ.res.xpOk){ J.s++; statsSave(); gradeRender(); } }
+  if(QZ.res.xpOk == null){ const J = xpJour(); QZ.res.xpF = xpTarif(J.s, XP_SERIES_JOUR); QZ.res.xpOk = true; J.s++; statsSave(); gradeRender(); }
   return QZ.res.xpOk;
 }
-function xpCasCompte(){ const J = xpJour(); if(J.c >= XP_CAS_JOUR) return false; J.c++; statsSave(); return true; }
+function xpCasCompte(){ const J = xpJour(), t = xpTarif(J.c, XP_CAS_JOUR); J.c++; statsSave(); return t; }
 function xpGagner(n){
   if(!(n > 0)) return;
   const avant = gradeDe(STATS.xp || 0);
-  STATS.xp = (STATS.xp || 0) + n; statsSave();
+  const t = (STATS.xpR || 0) + n, e = Math.floor(t + 1e-9); STATS.xpR = Math.round((t - e) * 100) / 100;
+  STATS.xp = (STATS.xp || 0) + e; statsSave();
   const apres = gradeDe(STATS.xp); gradeRender();
   if(apres > avant) setTimeout(() => toast(`<img src="${RES("images/grades/grade" + (apres + 1) + ".webp")}" alt="" style="height:56px;width:auto"><div><b>Promotion !</b><br>Tu passes ${GRADES[apres][0]}</div>`), 600);
 }
@@ -3207,7 +3231,7 @@ function gradeRender(){
   el.innerHTML = `<img class="gr-img" src="${RES("images/grades/grade" + (i + 1) + ".webp")}" alt="Illustration du grade ${GRADES[i][0]}">
     <span class="gr-n">${GRADES[i][0]}</span>
     <span class="gr-b"><i style="width:${s ? Math.round(100 * (xp - GRADES[i][1]) / (s[1] - GRADES[i][1])) : 100}%"></i></span>
-    <span class="gr-x">${s ? `${xp} / ${s[1]} pts · prochain grade : ${s[0]}` : `${xp} pts · grade le plus haut`} · ${J.s >= XP_SERIES_JOUR ? "séries du jour faites, reviens demain" : `séries comptées aujourd'hui : ${J.s} / ${XP_SERIES_JOUR}`}</span>`;
+    <span class="gr-x">${s ? `${xp} / ${s[1]} pts · prochain grade : ${s[0]}` : `${xp} pts · grade le plus haut`} · ${J.s} série${J.s > 1 ? "s" : ""} aujourd'hui · la prochaine rapporte ${xpTarifTxt(xpTarif(J.s, XP_SERIES_JOUR))}</span>`;
 }
 function gradesHTML(){
   const xp = STATS.xp || 0, i = gradeDe(xp);
@@ -3776,7 +3800,7 @@ function casCR(i){
 function casFin(){
   qzVue(true);
   const S = QZ.cas, e = S.e;
-  STATS.casFaits = (STATS.casFaits || 0) + 1; if(S.pts === 3) STATS.casParfaits = (STATS.casParfaits || 0) + 1; statsSave(); if(xpCasCompte()) xpGagner(2 * (S.pts || 0));
+  STATS.casFaits = (STATS.casFaits || 0) + 1; if(S.pts === 3) STATS.casParfaits = (STATS.casParfaits || 0) + 1; statsSave(); xpGagner(2 * (S.pts || 0) * xpCasCompte());
   succesAnnonce();
   const msg = S.pts === 3 ? "Cas résolu sans faute." : S.pts === 2 ? "Presque : une étape à revoir." : "Cas à retravailler.";
   $("#qz-card").innerHTML = `<div class="qz-body qz-bilan"><div class="qz-fmt"><span>Cas clinique · bilan</span></div>
@@ -4187,7 +4211,7 @@ Object.assign(window, {casOuvrir, defiStart, duelOuvrir, maitriseOuvrir});
 const INFO = {
   col:["Ma collection", "Une seule collection, quel que soit le niveau où tu joues. Seules les séries de 10 comptent, pas les entraînements ni les défis. Les trois points sous une pièce suivent tes réussites d'affilée : une erreur les remet à zéro, mais une pièce gagnée ne se perd jamais. Touche une pièce pour ouvrir sa fiche."],
   mait:["Ma carte de maîtrise", "Il faut au moins 5 réponses pour qu'une case compte. Toutes tes réponses entrent dans le calcul, à tous les niveaux et dans tous les modes. Touche une case pour t'entraîner sur ce thème seulement."],
-  grade:["Comment gagner des points ?", () => `Comme une vraie carrière, ça se gagne avec le temps. Seules les ${XP_SERIES_JOUR} premières séries de 10 de la journée et les ${XP_CAS_JOUR} premiers cas cliniques rapportent des points. En série, chaque bonne réponse vaut 1 point en Découverte, 2 en Débutant, 3 en Confirmé et 4 en Expert ; une médaille ajoute 3 (bronze), 6 (argent) ou 10 points (or). Un cas clinique rapporte 2 points par étape réussie. En jouant chaque jour jusqu'à la limite, avec environ 8 bonnes réponses sur 10 et un niveau de plus chaque semaine, on devient Professeur en un mois environ ; sans faute en Expert dès le départ, en un peu plus de deux semaines.`],
+  grade:["Comment gagner des points ?", () => `<p>En série, chaque bonne réponse vaut 1 point en Découverte, 2 en Débutant, 3 en Confirmé et 4 en Expert ; une médaille ajoute 3 (bronze), 6 (argent) ou 10 points (or). Un cas clinique rapporte 2 points par étape réussie.</p><p>Pas de limite de jeu : les ${XP_SERIES_JOUR} premières séries du jour rapportent tous leurs points, les ${XP_SERIES_JOUR} suivantes la moitié, puis un quart (pour les cas cliniques : ${XP_CAS_JOUR}, puis ${XP_CAS_JOUR}, puis un quart).</p><p>Les niveaux faciles rapportent moins quand on monte en grade : la moitié des points en Découverte à partir de Technicien, en Débutant à partir d'Ingénieur, en Confirmé à partir de Parasitologue, et presque rien deux grades plus haut. Pour progresser, joue à ton niveau.</p><p>Avec une quinzaine de séries par jour, à environ 8 sur 10 et un niveau de plus tous les cinq jours, on devient Professeur en trois semaines environ ; avec 5 séries par jour, en un mois.</p>`, true],
   carnet:["À quoi sert le carnet ?", "<ul><li>Noter ce que tu lis au microscope</li><li>Retrouver un résultat ou suivre un animal</li><li>Garder un historique, à copier en texte ou exporter en tableau CSV (Excel, LibreOffice)</li></ul>", true],
   fecal:["Score fécal", "La consistance des selles se note à la réception du prélèvement, de 1 (dures et sèches) à 5 (liquides). Note chaque selle à part ; si la consistance n'est pas homogène, retiens le score le plus élevé."],
   centri:["Centrifugeuse : g ↔ RPM", "Les protocoles donnent une force en g, la centrifugeuse se règle en RPM (tours par minute). Pour passer de l'un à l'autre, il faut le rayon du rotor."],
@@ -4233,6 +4257,33 @@ function gloOuvrir(b){
   const g = GLOSSAIRE[+b.dataset.glo]; if(!g) return;
   popOuvrir(b, `<div><b>${esc(g[0])}</b><p>${esc(g[1])}</p></div>`, g[0]);
 }
+
+/* ═══ CLÉ : ÉTIQUETTE « CRITÈRE SUIVANT » ═══
+   petite étiquette au-dessus de la barre du bas : le prochain critère encore utile, pas encore à l'écran ; la toucher y descend */
+function suivCible(){
+  if(!vis("#vue-cle") || vis("#sheet") || vis("#help")) return null;
+  const bas = innerHeight - ($(".tabbar") ? $(".tabbar").offsetHeight : 0) - 8;
+  const fs = [...document.querySelectorAll("#vue-cle .facet[data-key]")].filter(f => f.dataset.key !== "size" && !f.classList.contains("replie") && f.offsetParent);
+  for(const f of fs){ const r = f.getBoundingClientRect(); if(r.top > bas - 24){ const h = f.querySelector("h2");
+      const nom = h ? [...h.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim() : ""; return [f, nom]; }
+  }
+  const rh = $("#res-h"); if(rh && rh.getBoundingClientRect().top > bas - 24) return [rh, `Candidats (${typeof RES_N === "number" ? RES_N : ""})`];
+  return null;
+}
+let SUIV_RAF = 0;
+function suivMaj(){
+  SUIV_RAF = 0;
+  let el = $("#cle-suiv");
+  if(!el){ el = document.createElement("button"); el.id = "cle-suiv"; el.type = "button"; el.hidden = true; document.body.appendChild(el);
+    el.onclick = () => { const c = suivCible(); if(!c) return; const cb = $("#countbar"), top = (cb ? cb.getBoundingClientRect().bottom : ($(".top") ? $(".top").offsetHeight : 0)) + 10;
+      window.scrollTo({top: c[0].getBoundingClientRect().top + scrollY - top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }; }
+  const c = suivCible();
+  if(!c){ el.classList.remove("on"); return; }
+  el.hidden = false; el.innerHTML = `<span aria-hidden="true">↓</span> ${esc(c[1])}`; el.setAttribute("aria-label", "Aller au critère suivant : " + c[1]);
+  el.classList.add("on");
+}
+const suivPlan = () => { if(!SUIV_RAF) SUIV_RAF = requestAnimationFrame(suivMaj); };
+window.addEventListener("scroll", suivPlan, {passive:true}); window.addEventListener("resize", suivPlan);
 
 /* ═══ CATÉGORIES DE QUESTIONS ═══ */
 const LABO_FMTS = ["mcm","ordre","reglage","glossaire","analyse","materiel","etape","erreur","erreurlabo","trous","suite","lecture"];
@@ -5158,7 +5209,7 @@ function qzAnswer(i){
   if(!Q.revue && LABO_FMTS.includes(Q.fmt)){ STATS.lbv = STATS.lbv || {}; const v = STATS.lbv[Q.fmt] || [0, 0]; v[0]++; if(!juste) v[1]++; STATS.lbv[Q.fmt] = v; statsSave(); }
   if(QZ.mode === "defi"){ QZ.defi.n++; if(juste){ QZ.defi.ok++; QZ.defi.pts += pts; } else QZ.defi.fin -= 3000; }
   if(QZ.mode === "duel"){ QZ.duel.sc[QZ.duel.joueur] += pts; QZ.duel.ok[QZ.duel.joueur] += juste ? 1 : 0; }
-  if(!hors){ QZ.n++; if(juste) QZ.ok++; QZ.res.push({e:Q.e, ok:juste, fmt:Q.fmt, opg:!!Q.opg}); if(QZ.serie && !QZ.rev && xpSerieCompte() && juste) xpGagner(XP_REP[QZ.niv] || 2); }
+  if(!hors){ QZ.n++; if(juste) QZ.ok++; QZ.res.push({e:Q.e, ok:juste, fmt:Q.fmt, opg:!!Q.opg}); if(QZ.serie && !QZ.rev && xpSerieCompte() && juste) xpGagner((XP_REP[QZ.niv] || 2) * QZ.res.xpF * xpNivF(QZ.niv)); }
   if(!Q.revue){ QZ.hist = (QZ.hist || []).concat({opg:!!Q.opg}).slice(-20); }
   const gains = [];
   let note = "";
@@ -5236,7 +5287,7 @@ function qzBilan(){
     QZ.res.medaille = m;
     MED[ck()] = MED[ck()] || {}; MED[ck()][m] = (MED[ck()][m] || 0) + 1; lsSet("copro-med", MED);
     if(ok === SERIE_N){ STATS.sansFaute = (STATS.sansFaute || 0) + 1; if(QZ.cat === "labo") STATS.laboSansFaute = (STATS.laboSansFaute || 0) + 1; statsSave(); }
-    if(QZ.res.xpOk) xpGagner(XP_MED[m] || 0);
+    if(QZ.res.xpOk) xpGagner((XP_MED[m] || 0) * (QZ.res.xpF || 1) * xpNivF(QZ.niv));
     if(new Date().getHours() < 7){ STATS.leveTot = 1; statsSave(); }
     succesAnnonce();
     qzNivRender();
@@ -5884,6 +5935,7 @@ document.querySelectorAll(".ti").forEach(s => s.innerHTML =
   `<svg class="pg" viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[s.dataset.i]}</svg>`);
 let quizInit = false;
 function showTab(k){
+  setTimeout(suivPlan, 50);
   setTimeout(wakeSync, 0);
   if(k==="mes") renderMes();
   if(k==="glo") outil(OUTIL);
@@ -6799,7 +6851,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 213"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 218"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
@@ -6819,6 +6871,7 @@ function qzOuvrirJeu(lbl){
   window.scrollTo(0, 0);
 }
 function qzRetour(){
+  QZ.dpVoir = false;
   clearInterval(QZ.defiT); QZ.mode = null; QZ.piege = null; tfFin(); QZ.rev = false; qzVue(false);
   $("#qz-jeu").hidden = true; $("#qz-menus").hidden = false;
   try{ qzNivRender(); colChip(); defiChip(); jourRender(); qzRevChip(); piegeChip(); }catch(_){}
@@ -6843,7 +6896,7 @@ const JOUER_NIV = "k";   /* "n" : l'œuf de plus en plus détaillé · "k" : les
 (function qzMenusBrancher(){
   document.querySelectorAll("#qz-nav [data-q]").forEach(b => b.onclick = () => qzMenu(b.dataset.q));
   $("#qz-go").onclick = () => { QZ.piege = null; QZ.typeFiltre = null; QZ.mode = null; QZ.rev = false; QZ.res = []; QZ.ok = 0; QZ.n = 0; qzNext(); qzOuvrirJeu(); };
-  $("#qz-retour").onclick = qzRetour;
+  $("#qz-retour").onclick = () => { if(QZ.dpVoir){ QZ.dpVoir = false; diplOuvrir(); } else qzRetour(); };
   const noms = {"qz-cas":"Cas clinique", "qz-defi":"Défi 60 s", "qz-duel":"Duel à deux", "qz-col":"Ma collection", "qz-maitrise":"Carte de maîtrise",
     "qz-pieges":"Mes pièges", "qz-rev":"Mes erreurs", "qz-dipl":"Diplômes et succès"};
   ["#qz-m-modes", "#qz-m-prog"].forEach(sel => $(sel).addEventListener("click", ev => {
@@ -6862,7 +6915,7 @@ const NAV = {pop:false};
 const vis = sel => { const el = $(sel); return !!el && !el.hidden; };
 function navSnap(){
   const t = vis("#vue-accueil") ? "accueil" : (TABS.find(j => vis("#vue-"+j)) || "accueil");
-  return {t, o: t === "glo" ? OUTIL : "", q: t === "quiz" ? QZ_MENU + (vis("#qz-jeu") ? "/j" : "") : "",
+  return {t, o: t === "glo" ? OUTIL : "", q: t === "quiz" ? QZ_MENU + (vis("#qz-jeu") ? "/j" + ($("#qz-card .dp-img") ? "v" : $("#qz-card .dp-grille") ? "l" : "") : "") : "",
     sh: vis("#sheet") ? ($("#sheet").dataset.id || "") : "", hp: vis("#help") ? ($("#help").dataset.k || "") : "",
     lb: vis("#lb") ? 1 : 0, sr: vis("#share") ? 1 : 0};
 }
@@ -6892,6 +6945,7 @@ function navAppliquer(s){
   if(s.t === "quiz" && s.q){
     const [m, j] = s.q.split("/");
     if(!j && vis("#qz-jeu")) qzRetour();
+    else if(j === "jl" && !$("#qz-card .dp-grille")) diplOuvrir();
     if(m && m !== QZ_MENU) qzMenu(m);
   }
 }
