@@ -1647,7 +1647,7 @@ a.chip{text-decoration:none;display:inline-block}
       <button id="reset" class="cb-btn ghost">Effacer</button>
     </div>
     <div class="cle-tete"><img id="cle-tete-img" alt=""><div class="bulle">Alors, qu'est-ce que tu vois au microscope ? Coche ce que tu observes.</div></div>
-    <p class="tagline"><b>COPROpriétés</b> — taille, forme, coque, contenu, couleur&nbsp;: l'application pour identifier les propriétés des parasites en coproscopie <button class="i-btn" type="button" data-info="cle" aria-label="Explication">i</button></p>
+    <p class="tagline"><b>COPROpriétés</b> — taille, forme, coque, contenu, couleur&nbsp;: l'application pour identifier les propriétés des parasites en coproscopie</p>
     
 
     <details class="facet tech-opt">
@@ -4894,6 +4894,7 @@ function tourLancer(k, force){
   if(TOUR || (!force && TOURS_VUS[k]) || !TOURS[k]) return;
   if(vis("#help") || document.querySelector(".sx-pop")) return;
   if(k === "quiz" && !vis("#qz-m-jouer")) return;   /* la présentation du quiz attend le menu « Jouer » */
+  if(k === "cle"){ try{ suivMaj(); }catch(_){} }   /* l'étiquette du critère suivant doit être affichée avant de chercher sa cible */
   const sels = e => [].concat(e.sel), trouve = e => sels(e).every(x => { const el = document.querySelector(x); return el && el.getClientRects().length; });   /* cible présente ET affichée (ex. : pas les menus du quiz quand on arrive directement dans une partie) */
   /* une bulle dont la cible n'est pas affichée (ex. : flèches de navigation absentes quand la clé n'a trouvé qu'une fiche)
      n'est pas perdue : elle sera montrée la prochaine fois que sa cible apparaît */
@@ -7710,7 +7711,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && !$(
 window.addEventListener("pageshow", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 280"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 282"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
