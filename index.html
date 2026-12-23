@@ -4757,7 +4757,7 @@ const TOURS = {
        {sel:"#countbar", img:"tech_hanche", txt:"Ici, le nombre d'éléments encore possibles. « Voir » affiche la liste des éléments encore compatibles avec ce que tu cherches, ↶ annule ton dernier choix, « Effacer » remet tout à zéro. Un critère coché trop vite ? Touche le × de sa pastille pour le retirer."},
        {sel:"#vue-cle .facet:not(.replie) .qmark", img:"tech_chut", txt:"Un doute sur un critère ? Touche le petit [i] : je t'explique avec des exemples en images."},
        {sel:"#cle-suiv.on", img:"tech_bas_oh", txt:"Cette étiquette t'annonce le prochain critère utile. Touche-la pour y descendre directement."}],
-  quiz:[{sel:["#qz-lbl-niv", "#qz-niv"], img:"haut_enth", txt:"Choisis ton niveau, de « Découverte » pour débuter à « Expert » pour les docteurs ès parasites !"},
+  quiz:[{sel:["#qz-lbl-niv", "#qz-niv"], img:"haut_enth", txt:"Ici, on carbure au café ! Choisis ton niveau, de « Découverte » pour débuter à « Expert » pour les docteurs ès parasites !"},
         {sel:["#qz-lbl-cat", "#qz-m-jouer .seg-cat", "#qz-libre"], img:"tech_reflechit", txt:"Parasites ou paillasse ? Choisis ta catégorie. Puis ta partie : la « Série de 10 », c'est l'examen : médailles, diplômes et points à la clé. L'« Entraînement », c'est sans pression et sans fin !"},
         {sel:"#qz-nav", img:"tech_pouce", txt:"Ici, les autres modes de jeu. Tu crois pouvoir me battre ? File au « Défi 60 s » ! Et dans « Mon parcours », suis ta collection, tes diplômes et tes succès."},
         {sel:"#qz-go", img:"cote_mal", txt:"Et c'est parti ! 9 sur 10 en série, et c'est la médaille d'or !"}],
@@ -7582,7 +7582,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && !$(
 window.addEventListener("pageshow", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 265"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 266"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
