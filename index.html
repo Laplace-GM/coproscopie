@@ -4793,7 +4793,7 @@ function larveDescendre(btn, y1){
   btn.classList.add("remonte"); const DUREE = 900, t0 = performance.now();
   const pas = now => { const q = Math.min(1, (now - t0) / DUREE), e = 1 - Math.pow(1 - q, 2);
     LARVE_P = p0 + (p1 - p0) * e; iaFun(ico, LARVE_P);
-    if(q < 1) requestAnimationFrame(pas); else { btn.classList.remove("remonte"); iaFun(ico, LARVE_P); const tr = ico.querySelector(".ia-traits"); if(tr) tr.style.opacity = 0; } };
+    if(q < 1) requestAnimationFrame(pas); else { btn.classList.remove("remonte"); iaFun(ico, LARVE_P); suivPlan(); const tr = ico.querySelector(".ia-traits"); if(tr) tr.style.opacity = 0; } };
   requestAnimationFrame(pas);
 }
 /* profondeur de l'œuf = profondeur de la page : en haut de la page il est à la surface, il coule quand on descend */
@@ -4843,7 +4843,6 @@ function suivMaj(){
     /* plus rien en dessous : l'étiquette se cache (l'éprouvette du bord droit fait remonter) */
     if(!el.classList.contains("remonte")) el.classList.remove("on");
     return; }
-  if(el.classList.contains("remonte") && el.dataset.mode === "bas") return;   /* la larve est en train de descendre : on ne touche à rien */
   if(el.dataset.mode !== "bas" || !el.querySelector(".ia-fun")) el.innerHTML = `<span class="ico" aria-hidden="true">${icoEntonnoir()}</span><span class="lib"></span>`;
   const lib = el.querySelector(".lib"); if(lib.textContent !== c[1]) lib.textContent = c[1];
   if(!el.classList.contains("remonte")){ LARVE_P = larveP(window.scrollY); iaFun(el.querySelector(".ia-fun"), LARVE_P); }
@@ -7700,7 +7699,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && !$(
 window.addEventListener("pageshow", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 273"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 274"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
