@@ -4752,18 +4752,18 @@ document.addEventListener("click", ev => {
 }, true);
 /* ═══ PRÉSENTATIONS : la technicienne montre un élément sur fond assombri, une seule fois par écran ═══ */
 const TOURS = {
-  accueil:[{sel:"#ac-cle", img:"tech_coucou", txt:"Bienvenue dans COPROpriétés, l'application pour identifier les propriétés de ce que tu vois au microscope ! On peut commencer par la clé de détermination."}],
-  cle:[{sel:'#vue-cle .facet[data-key="hote"]', img:"tech_bas", txt:"Coche ce que tu observes, critère par critère. En cas de doute, ne coche rien : un critère laissé vide n'élimine rien."},
-       {sel:"#countbar", img:"tech_hanche", txt:"Ici, le nombre d'éléments encore possibles. « Voir » affiche la liste des éléments encore compatibles avec ce que tu cherches, ↶ annule ton dernier choix, « Effacer » remet tout à zéro."},
+  accueil:[{sel:"#ac-cle", img:"tech_coucou", txt:"Bienvenue dans COPROpriétés, l'application pour identifier les propriétés des parasites que tu vois au microscope ! On peut commencer par la clé de détermination si tu veux."}],
+  cle:[{sel:'#vue-cle .facet[data-key="hote"]', img:"tech_bas", txt:"Coche ce que tu observes, critère par critère. En cas de doute, ne coche rien : un critère laissé vide vaut mieux qu'une erreur d'appréciation."},
+       {sel:"#countbar", img:"tech_hanche", txt:"Ici, le nombre d'éléments encore possibles. « Voir » affiche la liste des éléments encore compatibles avec ce que tu cherches, ↶ annule ton dernier choix, « Effacer » remet tout à zéro. Un critère coché trop vite ? Touche le × de sa pastille pour le retirer."},
        {sel:"#vue-cle .facet:not(.replie) .qmark", img:"tech_chut", txt:"Un doute sur un critère ? Touche le petit [i] : je t'explique avec des exemples en images."},
        {sel:"#cle-suiv.on", img:"tech_bas_oh", txt:"Cette étiquette t'annonce le prochain critère utile. Touche-la pour y descendre directement."}],
-  quiz:[{sel:["#qz-lbl-niv", "#qz-niv"], img:"haut_enth", txt:"Choisis ton niveau de difficulté dans le quiz, de « Découverte » (grand groupe) à « Expert » (l'espèce)."},
-        {sel:["#qz-lbl-cat", "#qz-m-jouer .seg-cat", "#qz-libre"], img:"tech_reflechit", txt:"Dans « Catégorie », sélectionne « Identification » pour reconnaître les parasites, ou « Gestes et mots du laboratoire » pour t'entraîner à connaître les protocoles et le vocabulaire du labo. Dans « Partie », la « Série de 10 » propose 10 questions et compte pour les médailles, les diplômes et les points ; l'« Entraînement », c'est sans pression."},
-        {sel:"#qz-nav", img:"tech_pouce", txt:"Ici, les autres modes (cas du jour, défis, duels) et ton parcours (collection, diplômes, succès)."},
+  quiz:[{sel:["#qz-lbl-niv", "#qz-niv"], img:"haut_enth", txt:"Choisis ton niveau, de « Découverte » pour débuter à « Expert » pour les docteurs ès parasites !"},
+        {sel:["#qz-lbl-cat", "#qz-m-jouer .seg-cat", "#qz-libre"], img:"tech_reflechit", txt:"Parasites ou paillasse ? Choisis ta catégorie. Puis ta partie : la « Série de 10 », c'est l'examen : médailles, diplômes et points à la clé. L'« Entraînement », c'est sans pression et sans fin !"},
+        {sel:"#qz-nav", img:"tech_pouce", txt:"Ici, les autres modes de jeu. Tu crois pouvoir me battre ? File au « Défi 60 s » ! Et dans « Mon parcours », suis ta collection, tes diplômes et tes succès."},
         {sel:"#qz-go", img:"cote_mal", txt:"Et c'est parti ! 9 sur 10 en série, et c'est la médaille d'or !"}],
-  fiche:[{sel:"#sh-nav:not([hidden])", img:"tech_lame", txt:"Glisse le doigt vers la gauche ou la droite pour passer à la fiche suivante."},
-         {sel:"#sh-fav", img:"tech_tada", txt:"Touche l'étoile pour garder cette fiche dans tes favoris !"}],
-  outils:[{sel:"#outils-nav", img:"tech_main", txt:"Tous tes outils de paillasse sont ici : compteur, minuteurs, micromètre, convertisseur pour centrifugeuse, protocoles détaillés, glossaire, score fécal et carnet de laboratoire. Tout ça dans ta poche !"}]};
+  fiche:[{sel:"#sh-nav:not([hidden])", img:"tech_lame", txt:"Glisse à gauche ou à droite pour passer à la fiche suivante, comme sur Tinder… mais ici chaque candidat ne cherche qu'un hôte !"},
+         {sel:"#sh-fav", img:"tech_tada", txt:"Touche l'étoile pour garder cette fiche dans tes favoris : tu la retrouveras dans « ★ Favoris » de l'onglet Fiches."}],
+  outils:[{sel:"#outils-nav", img:"tech_main", txt:"Toute ta paillasse tient dans la poche : compter, chronométrer, mesurer, centrifuger, suivre un protocole… Et même un score fécal, parce qu'ici, même les crottes ont droit à leur bulletin !"}]};
 let TOURS_VUS = {}; try{ TOURS_VUS = JSON.parse(localStorage.getItem("copro-tours") || "{}"); }catch(_){}
 let TOUR = null;
 try{ const ci = document.getElementById("cle-tete-img"); if(ci) ci.src = RES("images/persos/rousse_micro.webp"); }catch(_){}
@@ -7582,7 +7582,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && !$(
 window.addEventListener("pageshow", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 262"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 265"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
