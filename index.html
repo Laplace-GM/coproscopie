@@ -1278,6 +1278,13 @@ a.chip{text-decoration:none;display:inline-block}
 #qz-m-jouer .qz-niv-txt{margin:2px 2px 6px}
 #qz-m-jouer .qz-note-j{margin:6px 2px 0}
 #qz-m-jouer .qz-reglages{margin-top:10px}
+/* menu des outils : grille 4 × 2, icône au-dessus du nom */
+.outils-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+.outils-nav .chip{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px 6px;min-height:0;border-radius:12px;font-size:11.5px;line-height:1.15;text-align:center;white-space:normal;min-width:0}
+.outils-nav .chip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.outils-nav .min-badge{position:absolute;top:3px;right:5px}
+.qz-nav .chip{display:inline-flex;align-items:center;gap:5px;padding:9px 4px;font-size:13.5px;white-space:nowrap;min-width:0}
+.qz-nav .chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 </style>
 </head>
 <body>
@@ -1390,9 +1397,9 @@ a.chip{text-decoration:none;display:inline-block}
   <section id="vue-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
     <div id="qz-menus">
     <div class="chips qz-nav" id="qz-nav" role="tablist" aria-label="Quiz">
-      <button class="chip" data-q="jouer" aria-pressed="true">Jouer</button>
-      <button class="chip" data-q="modes" aria-pressed="false">Autres modes de jeu</button>
-      <button class="chip" data-q="prog" aria-pressed="false">Mon parcours</button>
+      <button class="chip" data-q="jouer" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>Jouer</button>
+      <button class="chip" data-q="modes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M13 7h5a1 1 0 0 1 1 1v3M11 17H6a1 1 0 0 1-1-1v-3"/></svg>Autres modes</button>
+      <button class="chip" data-q="prog" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Mon parcours</button>
     </div>
     <div class="quiz-set" id="qz-m-jouer">
       <div class="qz-lbl">Niveau de difficulté</div>
@@ -1454,15 +1461,15 @@ a.chip{text-decoration:none;display:inline-block}
 
   <!-- ─────────── GLOSSAIRE ─────────── -->
   <section id="vue-glo" role="tabpanel" aria-labelledby="tab-glo" hidden>
-    <div class="chips" id="outils-nav" style="margin:0 0 14px">
-      <button class="chip" data-o="cpt" aria-pressed="true">Compteur McMaster</button>
-      <button class="chip" data-o="min" aria-pressed="false">Minuteurs <b class="min-badge" id="min-badge" hidden></b></button>
-      <button class="chip" data-o="micro" aria-pressed="false">Micromètre</button>
-      <button class="chip" data-o="centri" aria-pressed="false">Centrifugeuse</button>
-      <button class="chip" data-o="proto" aria-pressed="false">Protocoles</button>
-      <button class="chip" data-o="glo" aria-pressed="false">Glossaire</button>
-      <button class="chip" data-o="fecal" aria-pressed="false">Score fécal</button>
-      <button class="chip" data-o="carnet" aria-pressed="false">Carnet de paillasse</button>
+    <div class="outils-nav" id="outils-nav">
+      <button class="chip" data-o="cpt" aria-pressed="true" title="Compteur McMaster" aria-label="Compteur McMaster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 9h16M4 14h16M9 4v16M14 4v16"/></svg><span>Compteur</span></button>
+      <button class="chip" data-o="min" aria-pressed="false" title="Minuteurs" aria-label="Minuteurs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg><span>Minuteurs</span> <b class="min-badge" id="min-badge" hidden></b></button>
+      <button class="chip" data-o="micro" aria-pressed="false" title="Micromètre" aria-label="Micromètre"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 8v3M9 8v2M12 8v3M15 8v2M18 8v3"/></svg><span>Micromètre</span></button>
+      <button class="chip" data-o="centri" aria-pressed="false" title="Centrifugeuse" aria-label="Centrifugeuse"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg><span>Centrifugeuse</span></button>
+      <button class="chip" data-o="proto" aria-pressed="false" title="Protocoles" aria-label="Protocoles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 12h6M9 16h4"/></svg><span>Protocoles</span></button>
+      <button class="chip" data-o="glo" aria-pressed="false" title="Glossaire" aria-label="Glossaire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Glossaire</span></button>
+      <button class="chip" data-o="fecal" aria-pressed="false" title="Score fécal" aria-label="Score fécal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 22h13a1.9 1.9 0 0 0 0-3.8h-13a1.9 1.9 0 0 0 0 3.8z"/><path d="M7.4 18.2h9.2a1.8 1.8 0 0 0 0-3.6H7.4a1.8 1.8 0 0 0 0 3.6z"/><path d="M9.4 14.6h5.2a1.7 1.7 0 0 0 0-3.4h-2c-.8 0-1.3-.5-1.3-1.1 0-.5.3-.9.7-1.1"/><g transform="translate(5 6) rotate(-15)"><ellipse cx="-1.5" cy="-1.3" rx="1.6" ry="1" transform="rotate(-35 -1.5 -1.3)" stroke-width="1"/><ellipse cx="1.5" cy="-1.3" rx="1.6" ry="1" transform="rotate(35 1.5 -1.3)" stroke-width="1"/><ellipse cx="0" cy="0.3" rx="0.95" ry="1.35" fill="currentColor" stroke="none"/></g><g transform="translate(19 4.2) rotate(20)"><ellipse cx="-1.5" cy="-1.3" rx="1.6" ry="1" transform="rotate(-35 -1.5 -1.3)" stroke-width="1"/><ellipse cx="1.5" cy="-1.3" rx="1.6" ry="1" transform="rotate(35 1.5 -1.3)" stroke-width="1"/><ellipse cx="0" cy="0.3" rx="0.95" ry="1.35" fill="currentColor" stroke="none"/></g><path d="M7 8.6q1.6 1 2.2-.6M16.8 6.2q-1.2 1.6.2 2.4" stroke-width="1" stroke-dasharray="0.9 1.3"/></svg><span>Score fécal</span></button>
+      <button class="chip" data-o="carnet" aria-pressed="false" title="Carnet de paillasse" aria-label="Carnet de paillasse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M3 7h3M3 12h3M3 17h3M10 8h6M10 12h6"/></svg><span>Carnet</span></button>
     </div>
 
     <div id="out-fecal" hidden></div>
@@ -6508,7 +6515,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 201"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 203"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
