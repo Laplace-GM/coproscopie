@@ -1257,6 +1257,27 @@ a.chip{text-decoration:none;display:inline-block}
 #qz-m-jouer .qz-go,.qz-go{padding:10px;font-size:16px;margin:8px 0 4px;border-radius:var(--r-md)}
 #qz-m-jouer .qz-note-j{margin:4px 0 0;font-size:12.5px;line-height:1.35}
 #qz-m-jouer .qz-lbl{margin-top:8px}
+/* page Jouer : niveaux, catégories et parties un peu plus compacts, la place gagnée va au bouton C'est PARTI ! */
+#qz-niv button{padding:6px 2px 6px}
+#qz-niv button::before{width:28px;height:28px;margin-bottom:1px}
+#qz-niv small{font-size:10.5px}
+#qz-m-jouer .qz-niv-txt{margin:0 2px 6px;line-height:1.4}
+#qz-m-jouer .seg-cat button{padding:6px 8px;font-size:13.5px;line-height:1.25}
+#qz-m-jouer .seg-plein:not(.seg-cat) button{padding:6px 10px;font-size:15px}
+.seg-cat button::before,#qz-serie::before,#qz-libre::before{width:24px;height:24px}
+#qz-m-jouer .qz-go,.qz-go{padding:17px 10px;font-size:20px;letter-spacing:.4px;margin:10px 0 4px;border-radius:var(--r-lg)}
+/* ajustement : C'est PARTI ! un poil plus bas, boutons Partie plus grands */
+#qz-m-jouer .qz-go,.qz-go{padding:15px 10px;font-size:19.5px}
+#qz-m-jouer .seg-plein:not(.seg-cat) button{padding:11px 10px;font-size:16px}
+#qz-serie::before,#qz-libre::before{width:30px;height:30px}
+/* Catégorie et Partie : même hauteur ; espacements aérés */
+#qz-m-jouer .seg-cat button,#qz-m-jouer .seg-plein:not(.seg-cat) button{height:52px;padding:0 8px;box-sizing:border-box}
+.seg-cat button::before{width:30px;height:30px}
+#qz-m-jouer .qz-lbl{margin-top:14px;margin-bottom:6px}
+#qz-m-jouer .qz-lbl:first-child{margin-top:4px}
+#qz-m-jouer .qz-niv-txt{margin:2px 2px 6px}
+#qz-m-jouer .qz-note-j{margin:6px 2px 0}
+#qz-m-jouer .qz-reglages{margin-top:10px}
 </style>
 </head>
 <body>
@@ -6487,7 +6508,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 198"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 201"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
