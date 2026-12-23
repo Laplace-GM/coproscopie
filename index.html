@@ -4780,28 +4780,34 @@ function iaTube(ico, p, q){
 function iaFun(ico, p){
   const la = ico.querySelector(".ia-larve"), tr = ico.querySelector(".ia-traits"); if(!la) return;
   const y = IA.larveY0 + (IA.larveY1 - IA.larveY0) * p; la.style.top = y.toFixed(2) + "%";
-  if(tr){ tr.style.top = (y - 9).toFixed(2) + "%"; tr.style.opacity = p > 0.02 && p < 0.98 ? 1 : 0; }
+  if(tr){ tr.style.top = (y - 9).toFixed(2) + "%"; tr.style.opacity = ico.closest(".remonte") ? 1 : 0; }
 }
-/* suit le défilement de la page : l'animation avance exactement au rythme de la page */
-function iaSuivre(btn, maj, lire, y0, y1){
-  const ico = btn.querySelector(".ia"); if(!ico || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  btn.classList.add("remonte"); let fin = 0, avant = null;
-  const pas = () => { const y = lire(), p = Math.max(0, Math.min(1, (y - y0) / ((y1 - y0) || 1)));
-    maj(ico, p);
-    if(y === avant) fin++; else fin = 0; avant = y;
-    if(p < 0.998 && fin < 25) requestAnimationFrame(pas);
-    else setTimeout(() => { btn.classList.remove("remonte"); maj(ico, 0); }, 650); };
+/* larve : sa hauteur dans l'entonnoir suit l'avancée dans la clé (haut de la page = haut du cône, bas de la page = au-dessus de la pince).
+   Au toucher, elle descend calmement de sa place actuelle jusqu'à la place du critère visé, sans repartir du haut. */
+const larveP = y => { const max = document.documentElement.scrollHeight - innerHeight; return max > 0 ? Math.max(0, Math.min(1, y / max)) : 0; };
+let LARVE_P = 0;
+function larveDescendre(btn, y1){
+  const ico = btn.querySelector(".ia-fun"); if(!ico) return;
+  const p0 = LARVE_P, p1 = larveP(y1);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches || p1 <= p0){ LARVE_P = p1; iaFun(ico, p1); return; }
+  btn.classList.add("remonte"); const DUREE = 900, t0 = performance.now();
+  const pas = now => { const q = Math.min(1, (now - t0) / DUREE), e = 1 - Math.pow(1 - q, 2);
+    LARVE_P = p0 + (p1 - p0) * e; iaFun(ico, LARVE_P);
+    if(q < 1) requestAnimationFrame(pas); else { btn.classList.remove("remonte"); iaFun(ico, LARVE_P); const tr = ico.querySelector(".ia-traits"); if(tr) tr.style.opacity = 0; } };
   requestAnimationFrame(pas);
 }
 /* profondeur de l'œuf = profondeur de la page : en haut de la page il est à la surface, il coule quand on descend */
 const eprP = y => 1 - Math.max(0, Math.min(1, y / (innerHeight * 4)));
+/* au toucher, l'œuf remonte à son propre rythme (1,8 s, en ralentissant vers la surface) pendant que la page remonte ;
+   l'onglet reste affiché jusqu'à ce que l'œuf ait atteint la surface */
 function tubeRemonter(btn){
-  const lisse = !matchMedia("(prefers-reduced-motion: reduce)").matches, y0 = Math.max(1, window.scrollY), ico = btn.querySelector(".ia");
-  if(ico && lisse){
+  const lisse = !matchMedia("(prefers-reduced-motion: reduce)").matches, ico = btn.querySelector(".ia");
+  if(ico && lisse && !btn.classList.contains("remonte")){
     btn.classList.add("remonte");
-    const pas = () => { const y = window.scrollY, q = 1 - Math.max(0, Math.min(1, y / y0));
-      iaTube(ico, eprP(y), q);
-      if(q < 0.998) requestAnimationFrame(pas); else setTimeout(() => { btn.classList.remove("remonte"); iaTube(ico, 1, null); eprMaj(); }, 500); };
+    const p0 = eprP(window.scrollY), DUREE = 1800, t0 = performance.now();
+    const pas = now => { const q = Math.min(1, (now - t0) / DUREE), e = 1 - Math.pow(1 - q, 2.2);
+      iaTube(ico, p0 + (1 - p0) * e, q);
+      if(q < 1) requestAnimationFrame(pas); else setTimeout(() => { btn.classList.remove("remonte"); iaTube(ico, 1, null); eprMaj(); }, 350); };
     requestAnimationFrame(pas);
   }
   window.scrollTo({top:0, behavior: lisse ? "smooth" : "auto"});
@@ -4830,7 +4836,7 @@ function suivMaj(){
     el.onclick = () => {
       const c = suivCible(); if(!c) return; const cb = $("#countbar"), top = (cb ? cb.getBoundingClientRect().bottom : ($(".top") ? $(".top").offsetHeight : 0)) + 10;
       const y0 = scrollY, y1 = Math.max(0, Math.min(c[0].getBoundingClientRect().top + scrollY - top, document.documentElement.scrollHeight - innerHeight));
-      iaSuivre(el, iaFun, () => window.scrollY, y0, y1);
+      larveDescendre(el, y1);
       window.scrollTo({top: y1, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }; }
   const c = suivCible();
   if(!c){
@@ -4840,6 +4846,7 @@ function suivMaj(){
   if(el.classList.contains("remonte") && el.dataset.mode === "bas") return;   /* la larve est en train de descendre : on ne touche à rien */
   if(el.dataset.mode !== "bas" || !el.querySelector(".ia-fun")) el.innerHTML = `<span class="ico" aria-hidden="true">${icoEntonnoir()}</span><span class="lib"></span>`;
   const lib = el.querySelector(".lib"); if(lib.textContent !== c[1]) lib.textContent = c[1];
+  if(!el.classList.contains("remonte")){ LARVE_P = larveP(window.scrollY); iaFun(el.querySelector(".ia-fun"), LARVE_P); }
   el.hidden = false; el.dataset.mode = "bas"; el.setAttribute("aria-label", "Aller au critère suivant : " + c[1]);
   el.classList.add("on");
 }
@@ -7693,7 +7700,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && !$(
 window.addEventListener("pageshow", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 271"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 273"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
