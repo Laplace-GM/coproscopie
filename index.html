@@ -121,17 +121,18 @@ section[hidden]{display:none}
   font-size:13px;font-weight:650;cursor:pointer}
 .cb-btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
 .intro{font-size:13.5px;color:var(--ink2);margin:2px 2px 14px;line-height:1.55}
-.qmark-inline{display:inline-flex;width:19px;height:19px;border-radius:50%;border:1.5px solid var(--slate);
-  color:var(--slate);font-weight:700;font-size:11.5px;align-items:center;justify-content:center}
+.qmark-inline{display:inline-flex;width:19px;height:19px;border-radius:50%;border:1.5px solid var(--sel);vertical-align:middle;
+  color:var(--sel);font:italic 700 12px/1 Georgia,serif;align-items:center;justify-content:center}
 
 /* ── critères ── */
 .facet{padding:12px 0 14px;border-bottom:1px solid var(--line)}
 .facet:last-of-type{border-bottom:none}
 .fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
 .fh h2,.panel h2,.list-h{font-size:15px;font-weight:700;margin:0;letter-spacing:-.005em}
-.qmark{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--slate);background:none;color:var(--slate);
-  font-weight:750;font-size:14px;cursor:pointer;flex:none}
-.qmark:active{background:var(--slate-soft)}
+.qmark{width:24px;height:24px;padding:0;border-radius:50%;border:1.5px solid var(--sel);background:none;color:var(--sel);
+  font:italic 700 14px/1 Georgia,serif;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;position:relative}
+.qmark::after{content:"";position:absolute;inset:-8px}
+.qmark:active{background:var(--sel-soft)}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 .facet .chips:first-of-type{margin-top:0}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 13px;
@@ -488,7 +489,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--
 [data-theme="atlas"] .tabbar button[aria-selected="true"] .ti{background:none;box-shadow:inset 0 -2px 0 var(--ink);border-radius:0}
 [data-theme="atlas"] .tile{border-radius:3px}
 [data-theme="atlas"] .chip[aria-pressed="true"] .n{color:#bbb}
-[data-theme="atlas"] .qmark,[data-theme="atlas"] .qmark-inline{border-color:var(--ink2);color:var(--ink2)}
+
 
 /* ═══════════ COLORATION : hématoxyline, éosine, lugol ═══════════ */
 [data-theme="coloration"] .top{background:var(--slate);color:#fff;border-bottom:none;border-radius:0 0 20px 20px}
@@ -1288,6 +1289,58 @@ a.chip{text-decoration:none;display:inline-block}
 
 .qz-nav .chip:not(:first-child){gap:2px;flex:1.18}
 .qz-nav .chip:first-child{flex:.78}
+
+/* page Diplômes et succès, version 205 */
+.dp-tete{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
+.dp-tete img{width:64px;height:64px;object-fit:contain}
+.dp-tete p{margin:0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.qz-lbl small{font-weight:400;color:var(--ink2);text-transform:none;letter-spacing:0;font-size:11.5px}
+.dp-grille{display:grid;grid-template-columns:minmax(74px,.9fr) repeat(4,1fr);gap:4px 2px;align-items:center;text-align:center;margin:6px 0 8px}
+.dp-col{font-size:11.5px;color:var(--ink2)}
+.dp-lig{font-size:12.5px;text-align:left;font-weight:600;line-height:1.2}
+.dp-med{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:2px 0;color:var(--ink);font:inherit;cursor:pointer}
+.dp-med small{font-size:10.5px;color:var(--ink2)}
+.dp-med.off{cursor:pointer}.dp-med.off .med{opacity:.35;filter:grayscale(1)}
+.dp-prenom{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin:2px 0}
+.dp-prenom span{flex:none}.dp-prenom input{flex:1;min-width:0;padding:7px 10px;font-size:14px}
+.gr-grille{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.gr-grille>div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 2px;border-radius:var(--r-md);border:1px solid transparent}
+.gr-grille img{width:46px;height:46px;object-fit:contain}
+.gr-grille b{font-size:10.5px;line-height:1.15;font-weight:600}
+.gr-grille small{font-size:10px;color:var(--ink2)}
+.gr-grille>div:not(.ok){opacity:.45;filter:grayscale(1)}
+.gr-grille>div.cur{border-color:var(--sel);background:var(--sel-soft)}
+.gr-plus{font-size:12.5px;color:var(--ink2);margin:2px 0}
+.gr-plus summary{cursor:pointer;color:var(--sel);font-weight:600}
+.gr-plus p{margin:6px 0 0;line-height:1.45}
+.sx-barre{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 6px}
+.sx-barre i{display:block;height:100%;background:var(--sel)}
+.sx-cat{font-size:13px;font-weight:600;margin:10px 0 5px}
+.sx-cat small{font-weight:400;color:var(--ink2);margin-left:4px}
+.sx-grille{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+@media (min-width:480px){.sx-grille{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}}
+.sx-b{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 1px 3px;border:1px solid transparent;border-radius:var(--r-md);background:none;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.sx-b .med{opacity:.35;filter:grayscale(1)}
+.sx-b.ok{border-color:var(--sel);background:var(--sel-soft)}
+.sx-b.ok .med{opacity:1;filter:none}
+.sx-n{font-size:10px;line-height:1.12;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em;overflow-wrap:anywhere;hyphens:auto}
+.sx-b.sec .sx-n{letter-spacing:.15em}
+.sx-q{width:26px;height:26px;border-radius:50%;border:2px dashed var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink2);flex:none}
+.sx-pg{display:block;width:80%;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.sx-pg i{display:block;height:100%;background:var(--sel)}
+
+.sx-pop{position:fixed;z-index:90;width:min(280px,calc(100vw - 16px));display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.sx-pop b{font-size:14.5px}.sx-pop p{margin:3px 0 5px;font-size:13px;line-height:1.35}
+.sx-pop small{font-size:12px;color:var(--ink2)}.sx-pop .sx-pg{width:100%;height:5px;margin:2px 0 3px}
+.sx-pop>div{flex:1;min-width:0}
+.sx-b.vu{border-color:var(--sel)}
+
+.i-btn{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;margin-left:4px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--sel);font:italic 700 12px/1 Georgia,serif;vertical-align:middle;cursor:pointer;flex:none;text-transform:none;letter-spacing:0}
+.i-btn.vu{background:var(--sel);color:var(--card);border-color:var(--sel)}
+.sx-pop ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.4}
+.glo-mot{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline dotted;text-decoration-color:var(--sel);text-decoration-thickness:2px;text-underline-offset:3px;cursor:help}
+.glo-mot.vu{background:var(--sel-soft)}
+.dp-compte{margin:0 0 4px;font-size:13px;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -1338,18 +1391,18 @@ a.chip{text-decoration:none;display:inline-block}
       <button id="reset" class="cb-btn ghost">Effacer</button>
     </div>
     <p class="tagline"><b>COPROpriétés</b> — taille, forme, coque, contenu, couleur&nbsp;: l'application pour identifier les propriétés des parasites en coproscopie</p>
-    <p class="intro">Coche ce que tu observes. En cas de doute, ne coche rien : un critère laissé vide n'élimine personne. Le bouton <span class="qmark-inline">?</span> explique chaque critère avec un exemple.</p>
+    <p class="intro">Coche ce que tu observes. En cas de doute, ne coche rien : un critère laissé vide n'élimine personne. Le bouton <span class="qmark-inline">i</span> explique chaque critère avec un exemple.</p>
 
     <div class="facet" data-key="hote"><div class="fh"><h2>Hôte</h2></div><div class="chips" id="f-hote"></div></div>
 
     <div class="facet" data-key="taille">
-      <div class="fh"><h2>Taille estimée</h2><button class="qmark" data-help="taille" aria-label="Aide : taille estimée">?</button></div>
+      <div class="fh"><h2>Taille estimée</h2><button class="qmark" data-help="taille" aria-label="Aide : taille estimée">i</button></div>
       <div class="chips tailles" id="f-taille"></div>
       <p class="hint">Sans mesure, à l'œil. Un élément à cheval sur deux catégories apparaît dans les deux.</p>
     </div>
 
     <div class="facet" data-key="size">
-      <div class="fh"><h2><svg class="mes-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 8v3M9.5 8v4.5M13 8v3M16.5 8v4.5M20 8v3"/></svg>Longueur et largeur mesurées</h2><button class="qmark" data-help="size" aria-label="Aide : longueur et largeur">?</button></div>
+      <div class="fh"><h2><svg class="mes-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 8v3M9.5 8v4.5M13 8v3M16.5 8v4.5M20 8v3"/></svg>Longueur et largeur mesurées</h2><button class="qmark" data-help="size" aria-label="Aide : longueur et largeur">i</button></div>
       <p class="mes-inv">Tu as mesuré l'élément au <a href="#" class="lien-micro" onclick="event.preventDefault();event.stopPropagation();showTab('glo');outil('micro');window.scrollTo(0,0)">micromètre</a> ? <span class="mes-go">Touche ici ▾</span></p>
       <div class="sizebox">
         <input type="range" id="size" min="3" max="300" step="1" value="60" aria-label="Longueur mesurée en micromètres">
@@ -1369,12 +1422,12 @@ a.chip{text-decoration:none;display:inline-block}
       </div>
     </div>
 
-    <div class="facet" data-key="forme"><div class="fh"><h2>Forme générale</h2><button class="qmark" data-help="forme" aria-label="Aide : forme">?</button></div><div class="tiles" id="f-forme"></div></div>
-    <div class="facet" data-key="surface"><div class="fh"><h2>Coque et surface</h2><button class="qmark" data-help="surface" aria-label="Aide : coque">?</button></div><div class="tiles" id="f-surface"></div></div>
-    <div class="facet" data-key="contenu"><div class="fh"><h2>Contenu interne</h2><button class="qmark" data-help="contenu" aria-label="Aide : contenu">?</button></div><div class="tiles" id="f-contenu"></div></div>
-    <div class="facet" data-key="structures"><div class="fh"><h2>Structure remarquable</h2><button class="qmark" data-help="structures" aria-label="Aide : structures">?</button></div><div class="tiles" id="f-structures"></div></div>
-    <div class="facet" data-key="couleur"><div class="fh"><h2>Couleur</h2><button class="qmark" data-help="couleur" aria-label="Aide : couleur">?</button></div><div class="tiles" id="f-couleur"></div></div>
-    <div class="facet" data-key="groupe"><div class="fh"><h2>Nature de l'élément</h2><button class="qmark" data-help="groupe" aria-label="Aide : nature">?</button></div><div class="chips" id="f-groupe"></div></div>
+    <div class="facet" data-key="forme"><div class="fh"><h2>Forme générale</h2><button class="qmark" data-help="forme" aria-label="Aide : forme">i</button></div><div class="tiles" id="f-forme"></div></div>
+    <div class="facet" data-key="surface"><div class="fh"><h2>Coque et surface</h2><button class="qmark" data-help="surface" aria-label="Aide : coque">i</button></div><div class="tiles" id="f-surface"></div></div>
+    <div class="facet" data-key="contenu"><div class="fh"><h2>Contenu interne</h2><button class="qmark" data-help="contenu" aria-label="Aide : contenu">i</button></div><div class="tiles" id="f-contenu"></div></div>
+    <div class="facet" data-key="structures"><div class="fh"><h2>Structure remarquable</h2><button class="qmark" data-help="structures" aria-label="Aide : structures">i</button></div><div class="tiles" id="f-structures"></div></div>
+    <div class="facet" data-key="couleur"><div class="fh"><h2>Couleur</h2><button class="qmark" data-help="couleur" aria-label="Aide : couleur">i</button></div><div class="tiles" id="f-couleur"></div></div>
+    <div class="facet" data-key="groupe"><div class="fh"><h2>Nature de l'élément</h2><button class="qmark" data-help="groupe" aria-label="Aide : nature">i</button></div><div class="chips" id="f-groupe"></div></div>
 
     <details class="facet tech-opt">
       <summary class="fh"><h2>Technique utilisée <span class="opt">facultatif</span><span id="tech-on"></span></h2></summary>
@@ -1663,8 +1716,7 @@ a.chip{text-decoration:none;display:inline-block}
     </div>
 
     <div class="panel">
-      <h2>Fiches masquées (<span id="nm">0</span>)</h2>
-      <p class="hint">Désactive les fiches dont tu n'as pas besoin, par exemple les espèces que ton labo ne voit jamais, ou tout un hôte pour réviser un seul domaine. Une fiche désactivée disparaît de la clé, de la liste des fiches et du quiz : elle n'est plus posée en question ni proposée comme fausse réponse. Les pièces déjà gagnées restent dans ta collection et ta carte de maîtrise garde tes résultats. Seul le Cas du jour, identique pour tout le monde, peut encore la proposer. Rien n'est effacé : tu la réactives quand tu veux.</p>
+      <h2>Fiches masquées (<span id="nm">0</span>) <button class="i-btn" type="button" data-info="masq" aria-label="Explication">i</button></h2>
       <p class="hint">Choisis un hôte pour activer ou désactiver ses fiches une à une.</p>
       <div class="chips" id="hide-groups"></div>
       <ul class="cards" id="mes-masquees"></ul>
@@ -2213,10 +2265,11 @@ function openSheet(id){
         ? "Cette fiche est masquée : elle n'apparaît ni dans la clé, ni dans la liste, ni dans le quiz."
         : "Masquer cette fiche la retire de la clé, de la liste et du quiz (ni question, ni fausse réponse), sans rien effacer. Pratique pour n'y garder que les espèces utiles à ton labo. Tu peux la réafficher depuis « Mes ajouts »."}</p></div>`;
   if(sxNote("fv", id) && sxN("fv") === 50) setTimeout(succesAnnonce, 600);
+  try{ gloLier($("#sheet-body")); }catch(_){}
   $("#sheet").dataset.id = id; $("#sheet").hidden = false; $("#sheet").scrollTop = 0;
   document.body.style.overflow = "hidden";
 }
-function closeSheet(){ $("#lb").hidden = true; $("#sheet").hidden = true; document.body.style.overflow = ""; }
+function closeSheet(){ sxFermer(); $("#lb").hidden = true; $("#sheet").hidden = true; document.body.style.overflow = ""; }
 window.openSheet = openSheet;
 
 /* ─────────── rendu global ─────────── */
@@ -2553,9 +2606,8 @@ function colOuvrir(niv){
           <span class="col-n">${ok ? nomCourt(e) : `<span class="col-pt" title="${s} / 3">${[0,1,2].map(k => `<i class="${k < s ? "on" : ""}"></i>`).join("")}</span>`}</span></button>`; }).join("")}</div></section>`;
   }).join("");
   $("#qz-card").innerHTML = `<div class="qz-body">
-      <div class="qz-fmt">Ma collection</div>
+      <div class="qz-fmt"><span>Ma collection <button class="i-btn" type="button" data-info="col" aria-label="Explication">i</button></span></div>
       <div class="pc-tete"><p class="pc-rp">« Certains collectionnent les timbres, moi ce sont les parasites ! À ton tour : trois fois reconnus de suite, et hop, sur l'étagère ! »</p><img class="pc-img" src="${RES("images/parcours/p1.webp")}" alt=""></div>
-      <p class="qz-hint">Une seule collection, quel que soit le niveau où tu joues. Seules les séries de 10 comptent, pas les entraînements ni les défis. Les trois points sous une pièce suivent tes réussites d'affilée : une erreur les remet à zéro, mais une pièce gagnée ne se perd jamais. Touche une pièce pour ouvrir sa fiche.</p>
       ${blocs}
       <div class="qz-actions"><button class="chip primary" id="col-ret">← Retour</button></div>
     </div>`;
@@ -2667,7 +2719,7 @@ function jourNoter(juste, i){
   const d = jourCle(); if(JOUR.date === d) return;
   const serie = juste ? (JOUR.date === jourHier() && JOUR.ok ? (JOUR.serie || 0) + 1 : 1) : 0;
   Object.assign(JOUR, {date:d, ok:juste, choix:i, serie, record:Math.max(JOUR.record || 0, serie)});
-  if(juste){ const h = new Date().getHours(); if(h < 5) STATS.gardeNuit = 1; if(jourFerie()) STATS.ferie = 1; statsSave(); }
+  if(juste){ const dn = new Date(), h = dn.getHours(); if(h < 5) STATS.gardeNuit = 1; if(jourFerie()) STATS.ferie = 1; if(dn.getDay() === 5 && dn.getDate() === 13) STATS.v13 = 1; statsSave(); }
   lsSet("copro-jour", JOUR); succesAnnonce();
 }
 function jourRender(){
@@ -2710,21 +2762,23 @@ function diplOuvrir(){
   qzVue(true);
   QZ.mode = null; clearInterval(QZ.defiT);
   QZ.cur = null; QZ.explore = false;
+  const nd = Object.keys(DIPL).filter(k => DIPL[k]).length, ns = SUCCES.filter(x => SUC[x.id]).length;
   $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Diplômes et succès</span></div>
     <div class="pc-tete"><p class="pc-rp">« Diplôme, médaille, confettis… et la preuve officielle que tu ne confonds plus un ténia avec un ver de terre ! Un 9 sur 10 en série, et c'est ton prénom sur le parchemin ! »</p><img class="pc-img" src="${RES("images/parcours/p3.webp")}" alt=""></div>
-    <p class="qz-hint">Un diplôme par niveau et par catégorie : Identification, et Gestes et mots du labo. Plus bas, les succès se débloquent en jouant ; chacun montre où tu en es.</p>
-    <div class="qz-lbl">Prénom inscrit sur les diplômes (facultatif)</div>
-    <input id="dp-nom" class="search" placeholder="Ton prénom" maxlength="30" value="${esc(lsGet("copro-prenom") || "")}">
-    ${[["id","Identification"],["labo","Gestes et mots du laboratoire"]].map(([cat, titre]) => `<div class="qz-lbl" style="margin-top:16px">${titre}</div>
-    <ul class="dp-niv">${NIV_ORDRE.map(k => { const key = ck(k, cat), d = DIPL[key];
-      return `<li class="${d ? "ok" : ""}">${medSVG(d ? "o" : "a", 34)}<div><b>${NIVEAUX[k].lbl}</b><span>${d ? `obtenu le ${esc(d.date)} · ${d.score} / 10` : `à débloquer : or en ${NIVEAUX[k].lbl}`}</span></div>
-        ${d ? `<button class="chip primary" data-dv="${key}">Voir</button>` : ""}</li>`; }).join("")}</ul>`).join("")}
+    <p class="dp-compte">${nd} / ${NIV_ORDRE.length * 2} diplômes · ${ns} / ${SUCCES.length} succès</p>
+    <div class="qz-lbl">Diplômes <small>· touche une médaille d'or pour voir le diplôme</small></div>
+    <div class="dp-grille"><span></span>${NIV_ORDRE.map(k => `<span class="dp-col">${NIVEAUX[k].lbl}</span>`).join("")}
+      ${[["id","Identification"],["labo","Gestes du labo"]].map(([cat, titre]) => `<span class="dp-lig">${titre}</span>${NIV_ORDRE.map(k => { const key = ck(k, cat), d = DIPL[key];
+        return d ? `<button class="dp-med" data-dv="${key}" aria-label="Voir le diplôme ${titre} ${NIVEAUX[k].lbl}">${medSVG("o", 34)}<small>${d.score}/10</small></button>`
+          : `<button class="dp-med off" type="button" data-dpx="${cat}|${k}" aria-label="Diplôme ${titre} ${NIVEAUX[k].lbl} : à débloquer">${medSVG("a", 34)}</button>`; }).join("")}`).join("")}</div>
+    <label class="dp-prenom"><span>Prénom sur les diplômes</span><input id="dp-nom" class="search" placeholder="facultatif" maxlength="30" value="${esc(lsGet("copro-prenom") || "")}"></label>
     ${gradesHTML()}
     ${succesHTML()}
     <div class="qz-actions"><button class="chip" id="dp-ret">← Retour</button></div></div>`;
   const nom = $("#dp-nom"); nom.onchange = () => lsSet("copro-prenom", nom.value.trim().slice(0, 30));
   document.querySelectorAll("[data-dv]").forEach(b => b.onclick = () => { lsSet("copro-prenom", nom.value.trim().slice(0, 30)); diplVoir(b.dataset.dv); });
-  $("#dp-ret").onclick = () => { qzRetour(); };
+  $("#dp-ret").onclick = () => { sxFermer(); qzRetour(); };
+  document.querySelectorAll("[data-sx]").forEach(b => b.onclick = () => sxDetail(b.dataset.sx));
   window.scrollTo(0, 0);
 }
 function diplPoints(g, cx, cy, r, n, rnd, bord){
@@ -3065,9 +3119,8 @@ function gradeRender(){
 }
 function gradesHTML(){
   const xp = STATS.xp || 0, i = gradeDe(xp);
-  return `<div class="qz-lbl" style="margin-top:18px">Mon grade · ${xp} pts</div>
-    <p class="qz-hint">Comme une vraie carrière, ça se gagne avec le temps. Seules les ${XP_SERIES_JOUR} premières séries de 10 de la journée et les ${XP_CAS_JOUR} premiers cas cliniques rapportent des points. En série, chaque bonne réponse vaut 1 point en Découverte, 2 en Débutant, 3 en Confirmé et 4 en Expert ; une médaille ajoute 3 (bronze), 6 (argent) ou 10 points (or). Un cas clinique rapporte 2 points par étape réussie. En jouant chaque jour jusqu'à la limite, avec environ 8 bonnes réponses sur 10 et un niveau de plus chaque semaine, on devient Professeur en un mois environ ; sans faute en Expert dès le départ, en un peu plus de deux semaines.</p>
-    <ul class="dp-niv gr-liste">${GRADES.map((g, k) => `<li class="${k <= i ? "ok" : ""}"><img class="gr-mini" src="${RES("images/grades/grade" + (k + 1) + ".webp")}" alt=""><div><b>${g[0]}</b><span>${g[1]} pts</span></div></li>`).join("")}</ul>`;
+  return `<div class="qz-lbl" style="margin-top:16px">Mon grade · ${xp} pts <button class="i-btn" type="button" data-info="grade" aria-label="Explication">i</button></div>
+    <div class="gr-grille">${GRADES.map((g, k) => `<div class="${k <= i ? "ok" : ""}${k === i ? " cur" : ""}"><img src="${RES("images/grades/grade" + (k + 1) + ".webp")}" alt=""><b>${g[0]}</b><small>${g[1]} pts</small></div>`).join("")}</div>`;
 }
 
 /* ═══ CARNET DE PAILLASSE : ce que j'ai vraiment lu au microscope ═══ */
@@ -3156,6 +3209,7 @@ async function carnetCopier(btn){
   setTimeout(() => btn.textContent = "Copier le carnet en texte", 1500);
 }
 function carnetCSV(){
+  if(!STATS.csv){ STATS.csv = 1; statsSave(); setTimeout(succesAnnonce, 800); }
   const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
   const L = [["Date", "Heure", "N° analyse", "Nom de l'animal", "Département", "Espèce", "Sexe", "Âge", "Score fécal", "Technique", "Élément ou résultat", "OPG", "Comptage direct", "Remarque"].map(q).join(";")];
   CARNET.forEach(x => {
@@ -3194,16 +3248,12 @@ function carnetRender(){
   const AD = CN.tech === "angiodetect";
   const sug = E === 3 && !AD ? cnSuggestions() : [];
   el.innerHTML = `<div class="panel cn-saisie-p">
-      <div class="cn-titre"><h2>${CN.edit ? "Modifier la lecture" : "Nouvelle lecture"}</h2>
+      <div class="cn-titre"><h2>${CN.edit ? "Modifier la lecture" : `Nouvelle lecture <button class="i-btn" type="button" data-info="carnet" aria-label="Explication">i</button>`}</h2>
         ${!CN.edit && dern && E === 1 && !CN.esp ? `<button class="chip" id="cn-meme">Refaire la même analyse</button>` : ""}</div>
       <div class="cn-dots">${["L'animal", "Technique", "Ce que j'ai vu"].map((l, i) => `<button class="${i + 1 === E ? "on" : i + 1 < E ? "fait" : ""}" data-cnet="${i + 1}"><i></i>${l}</button>`).join("")}</div>
       ${E > 1 && resume ? `<p class="cn-resume">${E > 1 && CN.esp ? espIco(CN.esp) : ""}${esc(resume)}</p>` : ""}
       ${CN.edit ? `<p class="hint">Lecture du ${esc(cnDate(CN.edit))}</p>` : ""}
       <div ${E === 1 ? "" : "hidden"}>
-        ${CN.edit ? "" : `<div class="cn-intro"><b>À quoi sert le carnet ?</b><ul>
-          <li>Noter ce que tu lis au microscope</li>
-          <li>Retrouver un résultat ou suivre un animal</li>
-          <li>Garder un historique, à copier en texte ou exporter en tableau CSV (Excel, LibreOffice)</li></ul></div>`}
         <div class="cn-g2 cn-id">
           <label><span class="qz-lbl">N° d'analyse</span><input class="search" id="cn-ref" maxlength="30" placeholder="facultatif"></label>
           <label><span class="qz-lbl">Nom de l'animal</span><input class="search" id="cn-nom" maxlength="40" placeholder="facultatif"></label>
@@ -3811,9 +3861,8 @@ function maitriseChip(){
 function maitriseOuvrir(){
   qzVue(true);
   QZ.cur = null; QZ.mode = null;
-  $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Ma carte de maîtrise</span></div>
+  $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Ma carte de maîtrise <button class="i-btn" type="button" data-info="mait" aria-label="Explication">i</button></span></div>
       <div class="pc-tete"><p class="pc-rp">« Œuf de trichure : maîtrisé. Ookyste : maîtrisé. Boire mon café chaud : toujours pas. Une case passe au vert à 80 % de bonnes réponses. »</p><img class="pc-img" src="${RES("images/parcours/p2.webp")}" alt=""></div>
-      <p class="qz-hint">Il faut au moins 5 réponses pour qu'une case compte. Toutes tes réponses entrent dans le calcul, à tous les niveaux et dans tous les modes. Touche une case pour t'entraîner sur ce thème seulement.</p>
       <div class="mt-leg">${[0,1,2,3].map(n => `<span><i class="mt${n}"></i>${MAIT_LBL[n]}</span>`).join("")}</div>
       ${MT_BLOCS.map((B, bi) => `<div class="qz-lbl mt-bloc">${esc(B.titre)}${B.sous ? `<small>${esc(B.sous)}</small>` : ""}</div>
         <div class="mt-grid">${B.th.map((t, i) => mtCase(t, `data-mt="${bi}.${i}"`)).join("")}</div>`).join("")}
@@ -3845,63 +3894,116 @@ const revJuste = e => { const r = REV[e.id]; return !!r && r[0] > r[1]; };
 const tousJustes = filtre => { const l = F.filter(e => !isHidden(e.id) && filtre(e)); return [l.filter(revJuste).length, l.length]; };
 const nbPieces = () => Object.values(COL.u).filter(v => v >= 3).length;
 const SUCCES = [
-  {id:"premier", nom:"Premiers pas", desc:"Une première bonne réponse", p:() => [Math.min(STATS.ok || 0, 1), 1]},
-  {id:"lancee", nom:"Sur la lancée", desc:"10 bonnes réponses d'affilée", p:() => [Math.min(STATS.suiteMax || 0, 10), 10]},
-  {id:"inarretable", nom:"Inarrêtable", desc:"25 bonnes réponses d'affilée", p:() => [Math.min(STATS.suiteMax || 0, 25), 25]},
-  {id:"centurion", nom:"Centurion", desc:"100 bonnes réponses en tout", p:() => [Math.min(STATS.ok || 0, 100), 100]},
-  {id:"sansfaute", nom:"Sans faute", desc:"10 / 10 dans une série", p:() => [Math.min(STATS.sansFaute || 0, 1), 1]},
-  {id:"portrait", nom:"Portrait-robot", desc:"10 bons signalements trouvés", p:() => [Math.min(STATS.sig || 0, 10), 10]},
-  {id:"signaleur", nom:"Mémoire d'atlas", desc:"50 bons signalements trouvés", p:() => [Math.min(STATS.sig || 0, 50), 50]},
-  {id:"clinicien", nom:"Clinicien", desc:"5 cas cliniques sans faute", p:() => [Math.min(STATS.casParfaits || 0, 5), 5]},
-  {id:"cheflabo", nom:"Chef de labo", desc:"20 cas cliniques sans faute", p:() => [Math.min(STATS.casParfaits || 0, 20), 20]},
-  {id:"sprinteur", nom:"Sprinteur", desc:"30 points au défi 60 s", p:() => [Math.min(STATS.defiMax || 0, 30), 30]},
-  {id:"eclair", nom:"Éclair", desc:"60 points au défi 60 s", p:() => [Math.min(STATS.defiMax || 0, 60), 60]},
-  {id:"duelliste", nom:"Duelliste", desc:"Un duel remporté", p:() => [Math.min(STATS.duelGagnes || 0, 1), 1]},
-  {id:"semaine", nom:"Une semaine au labo", desc:"7 cas du jour réussis de suite", p:() => [Math.min(Math.max(JOUR.record || 0, JOUR.serie || 0), 7), 7]},
-  {id:"demineur", nom:"Démineur", desc:"5 pièges déjoués", p:() => [Math.min(STATS.pieges || 0, 5), 5]},
-  {id:"collection", nom:"Collectionneur", desc:"50 pièces dans la collection", p:() => [Math.min(nbPieces(), 50), 50]},
-  {id:"planche", nom:"Planche du chien et du chat", desc:"Une collection chien · chat complète", p:() => {
+  {id:"premier", cat:"Quiz", nom:"Premiers pas", desc:"Une première bonne réponse", p:() => [Math.min(STATS.ok || 0, 1), 1]},
+  {id:"lancee", cat:"Quiz", nom:"Sur la lancée", desc:"10 bonnes réponses d'affilée", p:() => [Math.min(STATS.suiteMax || 0, 10), 10]},
+  {id:"inarretable", cat:"Quiz", nom:"Inarrêtable", desc:"25 bonnes réponses d'affilée", p:() => [Math.min(STATS.suiteMax || 0, 25), 25]},
+  {id:"centurion", cat:"Quiz", nom:"Centurion", desc:"100 bonnes réponses en tout", p:() => [Math.min(STATS.ok || 0, 100), 100]},
+  {id:"sansfaute", cat:"Quiz", nom:"Sans faute", desc:"10 / 10 dans une série", p:() => [Math.min(STATS.sansFaute || 0, 1), 1]},
+  {id:"portrait", cat:"Quiz", nom:"Portrait-robot", desc:"10 bons signalements trouvés", p:() => [Math.min(STATS.sig || 0, 10), 10]},
+  {id:"signaleur", cat:"Quiz", nom:"Mémoire d'atlas", desc:"50 bons signalements trouvés", p:() => [Math.min(STATS.sig || 0, 50), 50]},
+  {id:"clinicien", cat:"Jeux", nom:"Clinicien", desc:"5 cas cliniques sans faute", p:() => [Math.min(STATS.casParfaits || 0, 5), 5]},
+  {id:"cheflabo", cat:"Jeux", nom:"Chef de labo", desc:"20 cas cliniques sans faute", p:() => [Math.min(STATS.casParfaits || 0, 20), 20]},
+  {id:"sprinteur", cat:"Jeux", nom:"Sprinteur", desc:"30 points au défi 60 s", p:() => [Math.min(STATS.defiMax || 0, 30), 30]},
+  {id:"supersonique", cat:"Jeux", nom:"Supersonique", desc:"45 points au défi 60 s", p:() => [Math.min(STATS.defiMax || 0, 45), 45]},
+  {id:"eclair", cat:"Jeux", nom:"Éclair", desc:"60 points au défi 60 s", p:() => [Math.min(STATS.defiMax || 0, 60), 60]},
+  {id:"duelliste", cat:"Jeux", nom:"Duelliste", desc:"Un duel remporté", p:() => [Math.min(STATS.duelGagnes || 0, 1), 1]},
+  {id:"semaine", cat:"Jeux", nom:"Une semaine au labo", desc:"7 cas du jour réussis de suite", p:() => [Math.min(Math.max(JOUR.record || 0, JOUR.serie || 0), 7), 7]},
+  {id:"demineur", cat:"Jeux", nom:"Démineur", desc:"5 pièges déjoués", p:() => [Math.min(STATS.pieges || 0, 5), 5]},
+  {id:"collection", cat:"Atlas", nom:"Collectionneur", desc:"50 pièces dans la collection", p:() => [Math.min(nbPieces(), 50), 50]},
+  {id:"planche", cat:"Atlas", nom:"Planche du chien et du chat", desc:"Une collection chien · chat complète", p:() => {
       const u = colUnivers(null, "carnivore"), best = u.length ? u.filter(e => colA(null, e.id)).length / u.length : 0;
       return [Math.round(best * 100), 100]; }},
-  {id:"baermann", nom:"Roi du Baermann", desc:"Chaque larve reconnue au moins une fois", p:() => tousJustes(e => e.groupe === "larve")},
-  {id:"coccidies", nom:"Coccidiologue", desc:"Chaque ookyste d'Eimeria reconnu au moins une fois", p:() => tousJustes(e => e.type_morpho === "Ookyste d'Eimeria")},
-  {id:"maitre", nom:"Maître des thèmes", desc:"10 thèmes maîtrisés sur la carte", p:() => [Math.min(MT_TOUS.filter(t => mtTheme(t).n === 3).length, 10), 10]},
+  {id:"baermann", cat:"Quiz", nom:"Roi du Baermann", desc:"Chaque larve reconnue au moins une fois", p:() => tousJustes(e => e.groupe === "larve")},
+  {id:"coccidies", cat:"Quiz", nom:"Coccidiologue", desc:"Chaque ookyste d'Eimeria reconnu au moins une fois", p:() => tousJustes(e => e.type_morpho === "Ookyste d'Eimeria")},
+  {id:"maitre", cat:"Atlas", nom:"Maître des thèmes", desc:"10 thèmes maîtrisés sur la carte", p:() => [Math.min(MT_TOUS.filter(t => mtTheme(t).n === 3).length, 10), 10]},
   /* Gestes et mots du laboratoire */
-  {id:"apprenti", nom:"Apprenti laborantin", desc:"10 bonnes réponses en Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboOk || 0, 10), 10]},
-  {id:"pilier", nom:"Pilier de paillasse", desc:"200 bonnes réponses en Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboOk || 0, 200), 200]},
-  {id:"calculette", nom:"Calculette vivante", desc:"10 calculs McMaster justes", p:() => [Math.min((STATS.lb || {}).mcm || 0, 10), 10]},
-  {id:"dico", nom:"Dictionnaire ambulant", desc:"30 bonnes réponses au glossaire", p:() => [Math.min((STATS.lb || {}).glossaire || 0, 30), 30]},
-  {id:"cordeau", nom:"Protocole au cordeau", desc:"20 protocoles remis dans l'ordre", p:() => [Math.min((STATS.lb || {}).ordre || 0, 20), 20]},
-  {id:"reglage", nom:"Réglage parfait", desc:"15 bonnes réponses à « Quel réglage ? »", p:() => [Math.min((STATS.lb || {}).reglage || 0, 15), 15]},
-  {id:"motjuste", nom:"Le mot juste", desc:"20 textes à trous complétés sans erreur", p:() => [Math.min((STATS.lb || {}).trous || 0, 20), 20]},
-  {id:"vigilant", nom:"Œil du contrôle qualité", desc:"20 erreurs de manip ou de protocole repérées", p:() => [Math.min(((STATS.lb || {}).erreur || 0) + ((STATS.lb || {}).erreurlabo || 0), 20), 20]},
-  {id:"bavure", nom:"Sans bavure", desc:"10 / 10 dans une série de Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboSansFaute || 0, 1), 1]},
-  {id:"chelem", nom:"Grand chelem", desc:"Les quatre diplômes d'une même catégorie", p:() => [Math.max(...["id","labo"].map(c => NIV_ORDRE.filter(k => DIPL[ck(k, c)]).length)), 4]},
+  {id:"apprenti", cat:"Labo", nom:"Apprenti laborantin", desc:"10 bonnes réponses en Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboOk || 0, 10), 10]},
+  {id:"pilier", cat:"Labo", nom:"Pilier de paillasse", desc:"200 bonnes réponses en Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboOk || 0, 200), 200]},
+  {id:"calculette", cat:"Labo", nom:"Calculette vivante", desc:"10 calculs McMaster justes", p:() => [Math.min((STATS.lb || {}).mcm || 0, 10), 10]},
+  {id:"dico", cat:"Labo", nom:"Dictionnaire ambulant", desc:"10 bonnes réponses au glossaire", p:() => [Math.min((STATS.lb || {}).glossaire || 0, 10), 10]},
+  {id:"cordeau", cat:"Labo", nom:"Protocole au cordeau", desc:"20 protocoles remis dans l'ordre", p:() => [Math.min((STATS.lb || {}).ordre || 0, 20), 20]},
+  {id:"reglage", cat:"Labo", nom:"Réglage parfait", desc:"15 bonnes réponses à « Quel réglage ? »", p:() => [Math.min((STATS.lb || {}).reglage || 0, 15), 15]},
+  {id:"motjuste", cat:"Labo", nom:"Le mot juste", desc:"20 textes à trous complétés sans erreur", p:() => [Math.min((STATS.lb || {}).trous || 0, 20), 20]},
+  {id:"vigilant", cat:"Labo", nom:"Œil du contrôle qualité", desc:"20 erreurs de manip ou de protocole repérées", p:() => [Math.min(((STATS.lb || {}).erreur || 0) + ((STATS.lb || {}).erreurlabo || 0), 20), 20]},
+  {id:"bavure", cat:"Labo", nom:"Sans bavure", desc:"10 / 10 dans une série de Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboSansFaute || 0, 1), 1]},
+  {id:"chelem", cat:"Labo", nom:"Grand chelem", desc:"Les quatre diplômes d'une même catégorie", p:() => [Math.max(...["id","labo"].map(c => NIV_ORDRE.filter(k => DIPL[ck(k, c)]).length)), 4]},
   /* Quiz, avec une touche d'originalité */
-  {id:"pasdupe", nom:"Pas dupe", desc:"Chaque pseudoparasite reconnu au moins une fois", p:() => tousJustes(e => e.groupe === "pseudoparasite")},
-  {id:"ferme", nom:"Tour de la ferme", desc:"Une bonne réponse pour chaque hôte (carnivores, ruminants, équidés, porcins, NAC, oiseaux, reptiles)", p:() => [sxN("hOk"), SX_HOTES.length]},
-  {id:"revanche", nom:"Revanche", desc:"Réussir un élément qu'on avait raté 3 fois", p:() => [Math.min(STATS.revanche || 0, 1), 1]},
-  {id:"surlefil", nom:"Sur le fil", desc:"Gagner un duel avec une seule bonne réponse d'écart", p:() => [Math.min(STATS.surLeFil || 0, 1), 1]},
-  {id:"lynx", nom:"Œil de lynx", desc:"Une bonne réponse en moins de 2 secondes au niveau Expert", p:() => [Math.min(STATS.lynx || 0, 1), 1]},
+  {id:"pasdupe", cat:"Quiz", nom:"Pas dupe", desc:"Chaque pseudoparasite reconnu au moins une fois", p:() => tousJustes(e => e.groupe === "pseudoparasite")},
+  {id:"ferme", cat:"Quiz", nom:"Tour de la ferme", desc:"Une bonne réponse pour chaque hôte (carnivores, ruminants, équidés, porcins, NAC, oiseaux, reptiles)", p:() => [sxN("hOk"), SX_HOTES.length]},
+  {id:"revanche", cat:"Quiz", nom:"Revanche", desc:"Réussir un élément qu'on avait raté 3 fois", p:() => [Math.min(STATS.revanche || 0, 1), 1]},
+  {id:"surlefil", cat:"Jeux", nom:"Sur le fil", desc:"Gagner un duel avec une seule bonne réponse d'écart", p:() => [Math.min(STATS.surLeFil || 0, 1), 1]},
+  {id:"lynx", cat:"Quiz", nom:"Œil de lynx", desc:"Une bonne réponse en moins de 2 secondes au niveau Expert", p:() => [Math.min(STATS.lynx || 0, 1), 1]},
   /* Autour de la paillasse */
-  {id:"tourlabo", nom:"Tour du laboratoire", desc:"Ouvrir chacun des outils au moins une fois", p:() => [OUTILS.filter(([k]) => sxA("outils").includes(k)).length, OUTILS.length]},
-  {id:"compteurfou", nom:"Compteur fou", desc:"1 000 éléments comptés au compteur McMaster", p:() => [Math.min(STATS.cptTot || 0, 1000), 1000]},
-  {id:"tictac", nom:"Tic-tac", desc:"25 minuteurs menés jusqu'à la sonnerie", p:() => [Math.min(STATS.minFinis || 0, 25), 25]},
-  {id:"bienregle", nom:"Bien réglé", desc:"Un microscope enregistré dans le micromètre et une centrifugeuse dans l'outil Centrifugeuse", p:() => [(Object.keys(MICRO.scopes || {}).length ? 1 : 0) + ((CE.liste || []).length ? 1 : 0), 2]},
-  {id:"carnettenu", nom:"Carnet tenu", desc:"30 analyses notées dans le carnet de paillasse", p:() => [Math.min(CARNET.length, 30), 30]},
-  {id:"arche", nom:"L'arche de Noé", desc:"Des analyses de 6 espèces différentes dans le carnet", p:() => [Math.min(new Set(CARNET.map(r => r.esp).filter(Boolean)).size, 6), 6]},
+  {id:"tourlabo", cat:"Paillasse", nom:"Tour du laboratoire", desc:"Ouvrir chacun des outils au moins une fois", p:() => [OUTILS.filter(([k]) => sxA("outils").includes(k)).length, OUTILS.length]},
+  {id:"compteurfou", cat:"Paillasse", nom:"Compteur fou", desc:"1 000 éléments comptés au compteur McMaster", p:() => [Math.min(STATS.cptTot || 0, 1000), 1000]},
+  {id:"tictac", cat:"Paillasse", nom:"Tic-tac", desc:"10 minuteurs menés jusqu'à la sonnerie", p:() => [Math.min(STATS.minFinis || 0, 10), 10]},
+  {id:"bienregle", cat:"Paillasse", nom:"Bien réglé", desc:"Un microscope enregistré dans le micromètre et une centrifugeuse dans l'outil Centrifugeuse", p:() => [(Object.keys(MICRO.scopes || {}).length ? 1 : 0) + ((CE.liste || []).length ? 1 : 0), 2]},
+  {id:"carnettenu", cat:"Paillasse", nom:"Carnet tenu", desc:"30 analyses notées dans le carnet de paillasse", p:() => [Math.min(CARNET.length, 30), 30]},
+  {id:"arche", cat:"Paillasse", nom:"L'arche de Noé", desc:"Des analyses de 6 espèces différentes dans le carnet", p:() => [Math.min(new Set(CARNET.map(r => r.esp).filter(Boolean)).size, 6), 6]},
   /* Identifier et documenter */
-  {id:"detective", nom:"Détective", desc:"Réduire 10 fois la clé à un seul élément possible", p:() => [Math.min(STATS.cle1 || 0, 10), 10]},
-  {id:"explorateur", nom:"Explorateur", desc:"Ouvrir 50 fiches différentes", p:() => [Math.min(sxN("fv"), 50), 50]},
-  {id:"cliche", nom:"Premier cliché", desc:"Ajouter sa première photo personnelle", p:() => [Math.min((STORE.photos || []).length, 1), 1]},
-  {id:"auteur", nom:"Auteur", desc:"Créer sa première fiche", p:() => [Math.min((STORE.fiches || []).length, 1), 1]},
+  {id:"detective", cat:"Atlas", nom:"Détective", desc:"Réduire 10 fois la clé à un seul élément possible", p:() => [Math.min(STATS.cle1 || 0, 10), 10]},
+  {id:"explorateur", cat:"Atlas", nom:"Explorateur", desc:"Ouvrir 50 fiches différentes", p:() => [Math.min(sxN("fv"), 50), 50]},
+  {id:"cliche", cat:"Atlas", nom:"Premier cliché", desc:"Ajouter sa première photo personnelle", p:() => [Math.min((STORE.photos || []).length, 1), 1]},
+  {id:"auteur", cat:"Atlas", nom:"Auteur", desc:"Créer sa première fiche", p:() => [Math.min((STORE.fiches || []).length, 1), 1]},
+  /* Succès ajoutés en version 205 */
+  {id:"mille", cat:"Quiz", nom:"Mille bonnes réponses", desc:"1 000 bonnes réponses en tout", p:() => [Math.min(STATS.ok || 0, 1000), 1000]},
+  {id:"increvable", cat:"Quiz", nom:"Increvable", desc:"50 bonnes réponses d'affilée", p:() => [Math.min(STATS.suiteMax || 0, 50), 50]},
+  {id:"perfection", cat:"Quiz", nom:"Perfectionniste", desc:"10 séries sans faute", p:() => [Math.min(STATS.sansFaute || 0, 10), 10]},
+  {id:"toucheatout", cat:"Quiz", nom:"Touche-à-tout", desc:"Une série terminée à chacun des 4 niveaux", p:() => [sxN("nivFini"), 4]},
+  {id:"expertassidu", cat:"Quiz", nom:"Expert assidu", desc:"100 bonnes réponses au niveau Expert", p:() => [Math.min((STATS.okNiv || {}).expert || 0, 100), 100]},
+  {id:"signalparfait", cat:"Quiz", nom:"Signalement parfait", desc:"150 bons signalements trouvés", p:() => [Math.min(STATS.sig || 0, 150), 150]},
+  {id:"strongylo", cat:"Quiz", nom:"Strongylologue", desc:"Chaque œuf de type strongle reconnu au moins une fois", p:() => tousJustes(e => e.type_morpho === "Œuf de type strongle")},
+  {id:"ascaride", cat:"Quiz", nom:"Roi de l'ascaride", desc:"Chaque œuf d'ascaride reconnu au moins une fois", p:() => tousJustes(e => e.type_morpho === "Œuf d'ascaride")},
+  {id:"bouchons", cat:"Quiz", nom:"Bouchons polaires", desc:"Chaque œuf de trichuridé ou de capillaire reconnu au moins une fois", p:() => tousJustes(e => /bouchons polaires/.test(e.type_morpho || ""))},
+  {id:"tenias", cat:"Quiz", nom:"Chasseur de ténias", desc:"Chaque cestode reconnu au moins une fois", p:() => tousJustes(e => e.groupe === "cestode")},
+  {id:"douves", cat:"Quiz", nom:"Douvologue", desc:"Chaque trématode reconnu au moins une fois", p:() => tousJustes(e => e.groupe === "trematode")},
+  {id:"protistes", cat:"Quiz", nom:"Protistologue", desc:"Chaque protozoaire reconnu au moins une fois", p:() => tousJustes(e => e.groupe === "protozoaire")},
+  {id:"grandcalcul", cat:"Labo", nom:"Grand calculateur", desc:"25 calculs McMaster justes", p:() => [Math.min((STATS.lb || {}).mcm || 0, 25), 25]},
+  {id:"encyclo", cat:"Labo", nom:"Encyclopédiste", desc:"30 bonnes réponses au glossaire", p:() => [Math.min((STATS.lb || {}).glossaire || 0, 30), 30]},
+  {id:"millegestes", cat:"Labo", nom:"Mille gestes", desc:"500 bonnes réponses en Gestes et mots du laboratoire", p:() => [Math.min(STATS.laboOk || 0, 500), 500]},
+  {id:"materiel", cat:"Labo", nom:"Bon matériel", desc:"30 bonnes réponses sur le matériel", p:() => [Math.min((STATS.lb || {}).materiel || 0, 30), 30]},
+  {id:"bonneanalyse", cat:"Labo", nom:"Bonne analyse", desc:"30 bons choix d'analyse", p:() => [Math.min((STATS.lb || {}).analyse || 0, 30), 30]},
+  {id:"etapes", cat:"Labo", nom:"Étape par étape", desc:"30 étapes de protocole retrouvées", p:() => [Math.min((STATS.lb || {}).etape || 0, 30), 30]},
+  {id:"logique", cat:"Labo", nom:"Logique de paillasse", desc:"20 suites logiques trouvées", p:() => [Math.min((STATS.lb || {}).suite || 0, 20), 20]},
+  {id:"lecteur", cat:"Labo", nom:"Bon lecteur", desc:"20 bonnes lectures", p:() => [Math.min((STATS.lb || {}).lecture || 0, 20), 20]},
+  {id:"mois", cat:"Jeux", nom:"Un mois au labo", desc:"30 cas du jour réussis de suite", p:() => [Math.min(Math.max(JOUR.record || 0, JOUR.serie || 0), 30), 30]},
+  {id:"casecole", cat:"Jeux", nom:"Cas d'école", desc:"25 cas cliniques faits", p:() => [Math.min(STATS.casFaits || 0, 25), 25]},
+  {id:"gladiateur", cat:"Jeux", nom:"Gladiateur", desc:"10 duels remportés", p:() => [Math.min(STATS.duelGagnes || 0, 10), 10]},
+  {id:"desamorceur", cat:"Jeux", nom:"Désamorceur", desc:"25 pièges déjoués", p:() => [Math.min(STATS.pieges || 0, 25), 25]},
+  {id:"diplome1", cat:"Jeux", nom:"Premier diplôme", desc:"Un diplôme obtenu", p:() => [Math.min(Object.keys(DIPL).filter(k => DIPL[k]).length, 1), 1]},
+  {id:"docteur", cat:"Jeux", nom:"Docteur ès coprologie", desc:"Les 8 diplômes", p:() => [Math.min(Object.keys(DIPL).filter(k => DIPL[k]).length, 8), 8]},
+  {id:"gtech", cat:"Jeux", nom:"Technicien", desc:"Atteindre le grade de Technicien", p:() => [Math.min(STATS.xp || 0, GRADES[2][1]), GRADES[2][1]]},
+  {id:"ging", cat:"Jeux", nom:"Ingénieur", desc:"Atteindre le grade d'Ingénieur", p:() => [Math.min(STATS.xp || 0, GRADES[4][1]), GRADES[4][1]]},
+  {id:"gprof", cat:"Jeux", nom:"Professeur", desc:"Atteindre le grade de Professeur de parasitologie", p:() => [Math.min(STATS.xp || 0, GRADES[7][1]), GRADES[7][1]]},
+  {id:"compteurinf", cat:"Paillasse", nom:"Compteur infernal", desc:"2 500 éléments comptés au compteur McMaster", p:() => [Math.min(STATS.cptTot || 0, 2500), 2500]},
+  {id:"maitretemps", cat:"Paillasse", nom:"Maître du temps", desc:"25 minuteurs menés jusqu'à la sonnerie", p:() => [Math.min(STATS.minFinis || 0, 25), 25]},
+  {id:"carnetplein", cat:"Paillasse", nom:"Carnet bien rempli", desc:"100 analyses notées dans le carnet de paillasse", p:() => [Math.min(CARNET.length, 100), 100]},
+  {id:"tourfrance", cat:"Paillasse", nom:"Tour de France", desc:"Des analyses de 10 départements différents dans le carnet", p:() => [Math.min(new Set(CARNET.map(r => r.dep).filter(Boolean)).size, 10), 10]},
+  {id:"nuancier", cat:"Paillasse", nom:"Nuancier", desc:"5 scores fécaux différents notés dans le carnet", p:() => [Math.min(new Set(CARNET.filter(r => r.sf).map(r => r.esp + r.sf)).size, 5), 5]},
+  {id:"ras", cat:"Paillasse", nom:"Rien à signaler", desc:"10 analyses « Rien trouvé » dans le carnet", p:() => [Math.min(CARNET.filter(r => r.rien).length, 10), 10]},
+  {id:"polyvalent", cat:"Paillasse", nom:"Polyvalent", desc:"Chaque technique utilisée au moins une fois dans le carnet", p:() => { const t = Object.keys(TECHS); return [t.filter(k => CARNET.some(r => r.tech === k)).length, t.length]; }},
+  {id:"parc", cat:"Paillasse", nom:"Parc instrumental", desc:"2 microscopes et 2 centrifugeuses enregistrés", p:() => [Math.min(Object.keys(MICRO.scopes || {}).length, 2) + Math.min((CE.liste || []).length, 2), 4]},
+  {id:"archiviste", cat:"Paillasse", nom:"Archiviste", desc:"Exporter le carnet en tableau CSV", p:() => [Math.min(STATS.csv || 0, 1), 1]},
+  {id:"grandcol", cat:"Atlas", nom:"Grand collectionneur", desc:"100 pièces dans la collection", p:() => [Math.min(nbPieces(), 100), 100]},
+  {id:"carte", cat:"Atlas", nom:"Maître de la carte", desc:"25 thèmes maîtrisés sur la carte", p:() => [Math.min(MT_TOUS.filter(t => mtTheme(t).n === 3).length, 25), 25]},
+  {id:"colcomplete", cat:"Atlas", nom:"Collection complète", desc:"Toutes les pièces de la collection", p:() => { const u = F.filter(e => e.groupe !== "pseudoparasite" && (!isHidden(e.id) || colA(null, e.id))); return [u.filter(e => colA(null, e.id)).length, u.length]; }},
+  {id:"encyvivante", cat:"Atlas", nom:"Encyclopédie vivante", desc:"Ouvrir toutes les fiches", p:() => { const u = F.filter(e => !isHidden(e.id)), v = sxA("fv"); return [u.filter(e => v.includes(e.id)).length, u.length]; }},
+  {id:"photographe", cat:"Atlas", nom:"Photographe", desc:"10 photos personnelles ajoutées", p:() => [Math.min((STORE.photos || []).length, 10), 10]},
+  {id:"plume", cat:"Atlas", nom:"Plume", desc:"5 fiches créées", p:() => [Math.min((STORE.fiches || []).length, 5), 5]},
+  {id:"limier", cat:"Atlas", nom:"Fin limier", desc:"Réduire 25 fois la clé à un seul élément possible", p:() => [Math.min(STATS.cle1 || 0, 25), 25]},
   /* Succès secrets : « ??? » et un indice tant qu'ils ne sont pas débloqués */
-  {id:"nuit", nom:"Garde de nuit", secret:"Le lit de camp du stagiaire est dans le labo", desc:"Un cas du jour réussi entre minuit et 5 h", p:() => [Math.min(STATS.gardeNuit || 0, 1), 1]},
-  {id:"levetot", nom:"Lève-tôt", secret:"Avant le premier café", desc:"Une série de quiz terminée avant 7 h", p:() => [Math.min(STATS.leveTot || 0, 1), 1]},
-  {id:"cameleon", nom:"Caméléon", secret:"Change de blouse", desc:"Naviguer dans l'appli avec chacun des trois thèmes", p:() => [sxN("thNav"), 3]},
-  {id:"fidele", nom:"Fidèle au poste", secret:"La régularité paie", desc:"Ouvrir l'appli 30 jours différents", p:() => [Math.min(STATS.nJours || 0, 30), 30]},
-  {id:"ferie", nom:"Pas de pont au labo", secret:"Même quand tout le monde fait le pont…", desc:"Un cas du jour réussi un jour férié", p:() => [Math.min(STATS.ferie || 0, 1), 1]}
+  {id:"nuit", cat:"Secrets", nom:"Garde de nuit", secret:"Le lit de camp du stagiaire est dans le labo", desc:"Un cas du jour réussi entre minuit et 5 h", p:() => [Math.min(STATS.gardeNuit || 0, 1), 1]},
+  {id:"levetot", cat:"Secrets", nom:"Lève-tôt", secret:"Avant le premier café", desc:"Une série de quiz terminée avant 7 h", p:() => [Math.min(STATS.leveTot || 0, 1), 1]},
+  {id:"cameleon", cat:"Secrets", nom:"Caméléon", secret:"Change de blouse", desc:"Naviguer dans l'appli avec chacun des trois thèmes", p:() => [sxN("thNav"), 3]},
+  {id:"fidele", cat:"Secrets", nom:"Fidèle au poste", secret:"La régularité paie", desc:"Ouvrir l'appli 30 jours différents", p:() => [Math.min(STATS.nJours || 0, 30), 30]},
+  {id:"ferie", cat:"Secrets", nom:"Pas de pont au labo", secret:"Même quand tout le monde fait le pont…", desc:"Un cas du jour réussi un jour férié", p:() => [Math.min(STATS.ferie || 0, 1), 1]},
+  {id:"v13", cat:"Secrets", nom:"Vendredi 13", secret:"Les superstitieux restent chez eux", desc:"Un cas du jour réussi un vendredi 13", p:() => [Math.min(STATS.v13 || 0, 1), 1]},
+  {id:"cuistot", cat:"Secrets", nom:"Chef cuistot", secret:"Plusieurs casseroles sur le feu", desc:"Trois minuteurs en marche en même temps", p:() => [Math.min(STATS.cuistot || 0, 1), 1]},
+  {id:"pioche", cat:"Secrets", nom:"Mauvaise pioche", secret:"Tout le monde a ses mauvais jours", desc:"5 mauvaises réponses d'affilée", p:() => [Math.min(STATS.pioche || 0, 1), 1]},
+  {id:"toctoc", cat:"Secrets", nom:"Toc toc", secret:"Il y a quelqu'un dans l'œuf ?", desc:"Toucher 10 fois le logo en forme d'œuf", p:() => [Math.min(STATS.toc || 0, 1), 1]},
+  {id:"nez", cat:"Secrets", nom:"Nez bouché", secret:"On s'habitue à l'odeur", desc:"Ouvrir 10 fois l'échelle du score fécal", p:() => [Math.min(STATS.fecalN || 0, 10), 10]}
 ];
+const SX_CATS = [["Quiz","Quiz"],["Labo","Gestes du labo"],["Jeux","Jeux"],["Paillasse","Paillasse"],["Atlas","Atlas"],["Secrets","Secrets"]];
 /* aides des nouveaux succès */
 const SX_HOTES = ["carnivore","ruminant","equide","porcin","nac","oiseau","reptile"];
 const sxA = k => Array.isArray(STATS[k]) ? STATS[k] : [];
@@ -3940,6 +4042,8 @@ function statsReponse(Q, juste){
       const hg = [].concat(fe.hote_groupe || []); if(hg.length === 1 && SX_HOTES.includes(hg[0])) sxNote("hOk", hg[0]); }
     else STATS.rate[Q.e] = (STATS.rate[Q.e] || 0) + 1;
   }
+  if(juste && !LABO_FMTS.includes(Q.fmt)){ STATS.okNiv = STATS.okNiv || {}; STATS.okNiv[QZ.niv] = (STATS.okNiv[QZ.niv] || 0) + 1; }
+  if(juste) STATS.rateSuite = 0; else { STATS.rateSuite = (STATS.rateSuite || 0) + 1; if(STATS.rateSuite >= 5) STATS.pioche = 1; }
   if(juste){ STATS.ok = (STATS.ok || 0) + 1; STATS.suite = (STATS.suite || 0) + 1; STATS.suiteMax = Math.max(STATS.suiteMax || 0, STATS.suite);
     if(Q.fmt === "signal") STATS.sig = (STATS.sig || 0) + 1;
     if(LABO_FMTS.includes(Q.fmt)){ STATS.laboOk = (STATS.laboOk || 0) + 1; STATS.lb = STATS.lb || {}; STATS.lb[Q.fmt] = (STATS.lb[Q.fmt] || 0) + 1; } }
@@ -3948,13 +4052,86 @@ function statsReponse(Q, juste){
 }
 function succesHTML(){
   const n = SUCCES.filter(s => SUC[s.id]).length;
-  return `<div class="qz-lbl" style="margin-top:18px">Succès · ${n} / ${SUCCES.length}</div>
-    <ul class="dp-niv sx-list">${SUCCES.map(s => { const ok = !!SUC[s.id]; let a = 0, b = 0; try{ [a, b] = s.p(); }catch(_){}
-      if(s.secret && !ok) return `<li class="sx-secret">${medSVG("a", 30)}<div><b>???</b><span>Succès secret · indice : ${esc(s.secret)}</span></div></li>`;
-      return `<li class="${ok ? "ok" : ""}">${medSVG(ok ? "o" : "a", 30)}<div><b>${esc(s.nom)}</b><span>${esc(s.desc)}${ok ? "" : b > 1 ? ` · ${a} / ${b}` : ""}</span></div></li>`; }).join("")}</ul>`;
+  return `<div class="qz-lbl" style="margin-top:16px">Succès · ${n} / ${SUCCES.length}</div>
+    <div class="sx-barre"><i style="width:${Math.round(n / SUCCES.length * 100)}%"></i></div>
+    ${SX_CATS.map(([c, titre]) => { const l = SUCCES.filter(s => s.cat === c), k = l.filter(s => SUC[s.id]).length;
+      return `<div class="sx-cat">${titre} <small>${k} / ${l.length}</small></div><div class="sx-grille">${l.map(s => { const ok = !!SUC[s.id]; let a = 0, b = 0; try{ [a, b] = s.p(); }catch(_){}
+        const cache = s.secret && !ok, pc = b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0;
+        return `<button class="sx-b${ok ? " ok" : ""}${cache ? " sec" : ""}" data-sx="${s.id}">${cache ? `<span class="sx-q">?</span>` : medSVG(ok ? "o" : "a", 26)}<span class="sx-n">${cache ? "???" : esc(s.nom)}</span>${!ok && !cache && b > 1 && pc > 0 ? `<i class="sx-pg"><i style="width:${pc}%"></i></i>` : ""}</button>`; }).join("")}</div>`; }).join("")}`;
 }
+function popOuvrir(anchor, html, label){
+  sxFermer();
+  const p = document.createElement("div"); p.className = "sx-pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", label || "Détail");
+  p.innerHTML = html; document.body.appendChild(p);
+  const r = anchor ? anchor.getBoundingClientRect() : {left:innerWidth / 2, right:innerWidth / 2, top:innerHeight / 2, bottom:innerHeight / 2},
+    w = p.offsetWidth, h = p.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, (r.left + r.right) / 2 - w / 2));
+  let y = r.bottom + 6; if(y + h > innerHeight - 80) y = r.top - h - 6;
+  p.style.left = x + "px"; p.style.top = Math.max(8, y) + "px";
+  if(anchor) anchor.classList.add("vu");
+  setTimeout(() => { document.addEventListener("pointerdown", sxDehors, true); document.addEventListener("scroll", sxFermer, {passive:true, capture:true, once:true}); }, 0);
+}
+function sxDetail(id){
+  const s = SUCCES.find(x => x.id === id); if(!s) return;
+  const ok = !!SUC[s.id]; let a = 0, b = 0; try{ [a, b] = s.p(); }catch(_){}
+  const cache = s.secret && !ok, pc = b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0;
+  popOuvrir(document.querySelector(`[data-sx="${id}"]`), cache ? `<span class="sx-q">?</span><div><b>Succès secret</b><p>Indice : ${esc(s.secret)}</p></div>`
+    : `${medSVG(ok ? "o" : "a", 34)}<div><b>${esc(s.nom)}</b><p>${esc(s.desc)}</p>${ok ? `<small>Débloqué le ${esc(new Date(SUC[s.id]).toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}))}</small>`
+      : b > 1 ? `<i class="sx-pg"><i style="width:${pc}%"></i></i><small>${a.toLocaleString("fr-FR")} / ${b.toLocaleString("fr-FR")}</small>` : `<small>Pas encore débloqué</small>`}</div>`, cache ? "Succès secret" : s.nom);
+}
+function sxDehors(ev){ const p = document.querySelector(".sx-pop"); if(p && p.contains(ev.target)) return; sxFermer(); const t = ev.target.closest && ev.target.closest("[data-sx],[data-info],[data-glo],[data-dpx]");
+  if(t){ ev.stopPropagation(); ev.preventDefault(); setTimeout(() => popDe(t), 0); } }
+function popDe(t){ if(t.dataset.sx) sxDetail(t.dataset.sx); else if(t.dataset.info) infoOuvrir(t); else if(t.dataset.glo) gloOuvrir(t); else if(t.dataset.dpx) dpxOuvrir(t); }
+function sxFermer(){ document.querySelectorAll(".sx-pop").forEach(p => p.remove()); document.querySelectorAll(".vu").forEach(b => b.classList.remove("vu")); document.removeEventListener("pointerdown", sxDehors, true); }
 Object.assign(window, {casOuvrir, defiStart, duelOuvrir, maitriseOuvrir});
 
+
+/* ═══ BULLES D'EXPLICATION (bouton « i ») ET MOTS DU GLOSSAIRE DANS LES FICHES ═══ */
+const INFO = {
+  col:["Ma collection", "Une seule collection, quel que soit le niveau où tu joues. Seules les séries de 10 comptent, pas les entraînements ni les défis. Les trois points sous une pièce suivent tes réussites d'affilée : une erreur les remet à zéro, mais une pièce gagnée ne se perd jamais. Touche une pièce pour ouvrir sa fiche."],
+  mait:["Ma carte de maîtrise", "Il faut au moins 5 réponses pour qu'une case compte. Toutes tes réponses entrent dans le calcul, à tous les niveaux et dans tous les modes. Touche une case pour t'entraîner sur ce thème seulement."],
+  grade:["Comment gagner des points ?", () => `Comme une vraie carrière, ça se gagne avec le temps. Seules les ${XP_SERIES_JOUR} premières séries de 10 de la journée et les ${XP_CAS_JOUR} premiers cas cliniques rapportent des points. En série, chaque bonne réponse vaut 1 point en Découverte, 2 en Débutant, 3 en Confirmé et 4 en Expert ; une médaille ajoute 3 (bronze), 6 (argent) ou 10 points (or). Un cas clinique rapporte 2 points par étape réussie. En jouant chaque jour jusqu'à la limite, avec environ 8 bonnes réponses sur 10 et un niveau de plus chaque semaine, on devient Professeur en un mois environ ; sans faute en Expert dès le départ, en un peu plus de deux semaines.`],
+  carnet:["À quoi sert le carnet ?", "<ul><li>Noter ce que tu lis au microscope</li><li>Retrouver un résultat ou suivre un animal</li><li>Garder un historique, à copier en texte ou exporter en tableau CSV (Excel, LibreOffice)</li></ul>", true],
+  fecal:["Score fécal", "La consistance des selles se note à la réception du prélèvement, de 1 (dures et sèches) à 5 (liquides). Note chaque selle à part ; si la consistance n'est pas homogène, retiens le score le plus élevé."],
+  masq:["Fiches masquées", "Désactive les fiches dont tu n'as pas besoin, par exemple les espèces que ton labo ne voit jamais, ou tout un hôte pour réviser un seul domaine. Une fiche désactivée disparaît de la clé, de la liste des fiches et du quiz : elle n'est plus posée en question ni proposée comme fausse réponse. Les pièces déjà gagnées restent dans ta collection et ta carte de maîtrise garde tes résultats. Seul le Cas du jour, identique pour tout le monde, peut encore la proposer. Rien n'est effacé : tu la réactives quand tu veux."]};
+function infoOuvrir(btn){
+  const it = INFO[btn.dataset.info]; if(!it) return;
+  const txt = typeof it[1] === "function" ? it[1]() : it[1];
+  popOuvrir(btn, `<div><b>${esc(it[0])}</b>${it[2] ? txt : `<p>${esc(txt)}</p>`}</div>`, it[0]);
+}
+document.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-info],[data-glo],[data-dpx]"); if(!t) return; ev.preventDefault(); ev.stopPropagation(); popDe(t); }, true);
+/* variantes reconnues de chaque terme : « Baermann (méthode de) » → Baermann ; « Pseudoparasite / artéfact » → les deux */
+let GLO_RX = null;
+const gloRx = () => GLO_RX || (GLO_RX = GLOSSAIRE.map(([t], i) => {
+  const alt = t === "Strongle (œuf de type)" ? ["œuf de type strongle", "œufs de type strongle"] : t.replace(/\s*\(.*?\)\s*/g, "").split(/\s*\/\s*/).filter(Boolean);
+  const pat = alt.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return [i, new RegExp(`(?<![\\p{L}\\d])(?:${pat})(?:s|x)?(?![\\p{L}\\d])`, "iu")];
+}));
+function gloLier(root){
+  if(!root) return; gloRx();
+  const faits = new Set(), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n =>
+    n.parentElement && n.parentElement.closest("dd, .pathog, li") && !n.parentElement.closest("button, a, h2, h3, figcaption, .src, form, label, .hint, input, textarea, select, .glo-mot") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
+  const nodes = []; while(w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    let node = n;
+    while(node){
+      let best = null;
+      GLO_RX.forEach(([i, rx]) => { if(faits.has(i)) return; const m = rx.exec(node.nodeValue); if(m && (!best || m.index < best[1].index)) best = [i, m]; });
+      if(!best) break;
+      const [i, m] = best; faits.add(i);
+      const avant = node.splitText(m.index), apres = avant.splitText(m[0].length);
+      const b = document.createElement("button"); b.type = "button"; b.className = "glo-mot"; b.dataset.glo = i; b.textContent = avant.nodeValue;
+      avant.replaceWith(b); node = apres;
+    }
+  });
+}
+function dpxOuvrir(b){
+  const [cat, k] = b.dataset.dpx.split("|"), titre = cat === "labo" ? "Gestes et mots du laboratoire" : "Identification";
+  popOuvrir(b, `${medSVG("a", 34)}<div><b>Diplôme ${esc(titre)} · ${esc(NIVEAUX[k].lbl)}</b><p>À débloquer : une médaille d'or (9 ou 10 sur 10) dans une série de 10 au niveau ${esc(NIVEAUX[k].lbl)}, catégorie ${esc(titre)}.</p></div>`, "Diplôme à débloquer");
+}
+function gloOuvrir(b){
+  const g = GLOSSAIRE[+b.dataset.glo]; if(!g) return;
+  popOuvrir(b, `<div><b>${esc(g[0])}</b><p>${esc(g[1])}</p></div>`, g[0]);
+}
 
 /* ═══ CATÉGORIES DE QUESTIONS ═══ */
 const LABO_FMTS = ["mcm","ordre","reglage","glossaire","analyse","materiel","etape","erreur","erreurlabo","trous","suite","lecture"];
@@ -4953,6 +5130,7 @@ function qzBilan(){
   QZ.res.filter(r => !r.ok && r.e).forEach(r => { if(!rates.includes(r.e)) rates.push(r.e); });
   const msg = ok === SERIE_N ? "Sans faute." : ok >= 8 ? "Très bien." : ok >= 5 ? "C'est en bonne voie." : "À retravailler.";
   const m = QZ.rev ? null : medDe(ok);
+  if(!QZ.rev && QZ.res.length >= SERIE_N) sxNote("nivFini", QZ.niv);
   if(m && !QZ.res.medaille){
     QZ.res.medaille = m;
     MED[ck()] = MED[ck()] || {}; MED[ck()][m] = (MED[ck()][m] || 0) + 1; lsSet("copro-med", MED);
@@ -5085,6 +5263,7 @@ function wakeInfo(){ const el = $("#cpt-wake"); if(el) el.hidden = !WAKE; }
 document.addEventListener("visibilitychange", wakeSync);
 function outil(k){
   if(sxNote("outils", k)) setTimeout(succesAnnonce, 300);
+  if(k === "fecal"){ STATS.fecalN = (STATS.fecalN || 0) + 1; statsSave(); if(STATS.fecalN === 10) setTimeout(succesAnnonce, 300); }
   OUTIL = k;
   setTimeout(wakeSync, 0);
   document.querySelectorAll("#outils-nav .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.o === k));
@@ -5110,6 +5289,7 @@ function minAjout(label, minutes){
   if(!(minutes > 0)) return;
   try{ AUDIO = AUDIO || new (window.AudioContext || window.webkitAudioContext)(); AUDIO.resume(); }catch(_){}
   if(window.Notification && Notification.permission === "default") try{ Notification.requestPermission(); }catch(_){}
+  setTimeout(() => { if(!STATS.cuistot && MIN.filter(m => !m.fini).length >= 3){ STATS.cuistot = 1; statsSave(); succesAnnonce(); } }, 0);
   MIN.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), label, duree:minutes*60e3, fin:Date.now()+minutes*60e3, pause:0, fini:false});
   minSave(); minRender(); wakeSync();
 }
@@ -5371,7 +5551,7 @@ function cptAdd(id, label){
 function cptBump(id, d){
   const it = CPT.items.find(x => x.id === id); if(!it) return;
   it.n = Math.max(0, it.n + d); cptSave();
-  if(d > 0){ STATS.cptTot = (STATS.cptTot || 0) + d; if(STATS.cptTot % 25 === 0 || STATS.cptTot === 1000) statsSave(); if(STATS.cptTot === 1000) succesAnnonce(); }
+  if(d > 0){ STATS.cptTot = (STATS.cptTot || 0) + d; if(STATS.cptTot % 25 === 0 || STATS.cptTot === 1000 || STATS.cptTot === 2500) statsSave(); if(STATS.cptTot === 1000 || STATS.cptTot === 2500) succesAnnonce(); }
   if(d > 0 && navigator.vibrate) try{ navigator.vibrate(12); }catch(_){}
   cptRender();
 }
@@ -6421,9 +6601,9 @@ function accueilBrancher(){
   $("#ac-outils").onclick = () => showTab("glo");
   $("#ac-carnet").onclick = () => { CN = cnVide(); carnetOuvrir(); };
   $("#ac-jour-b").onclick = () => { showTab("quiz"); qzMenu("modes"); jourOuvrir(); qzOuvrirJeu("Cas du jour"); };
-  const br = document.querySelector(".top .brand");
+  const br = document.querySelector(".top .brand"); let TOC = {n:0, t:0};
   if(br){ br.setAttribute("role", "button"); br.setAttribute("tabindex", "0"); br.setAttribute("aria-label", "Retour à l'accueil");
-    br.onclick = () => showTab("accueil"); br.onkeydown = ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); showTab("accueil"); } }; }
+    br.onclick = () => { showTab("accueil"); const t = Date.now(); TOC = t - (TOC.t || 0) < 1500 ? {n:TOC.n + 1, t} : {n:1, t}; if(TOC.n >= 10 && !STATS.toc){ STATS.toc = 1; statsSave(); succesAnnonce(); } }; br.onkeydown = ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); showTab("accueil"); } }; }
 }
 
 /* champ de microscope : œufs et débris colorés qui dérivent lentement */
@@ -6518,7 +6698,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 204"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 209"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
@@ -6662,8 +6842,7 @@ function fecalRender(){
   if(CN && (CN.esp === "chien" || CN.esp === "chat") && SF_SEL === null) SF_ESP = CN.esp;
   const L = SF_ECH[SF_ESP];
   el.innerHTML = `<div class="panel sf-p">
-      <h2>Score fécal</h2>
-      <p class="hint">La consistance des selles se note à la réception du prélèvement, de 1 (dures et sèches) à 5 (liquides). Note chaque selle à part ; si la consistance n'est pas homogène, retiens le score le plus élevé.</p>
+      <h2>Score fécal <button class="i-btn" type="button" data-info="fecal" aria-label="Explication">i</button></h2>
       <div class="chips sf-esp">${["chien", "chat"].map(k => `<button class="chip" aria-pressed="${SF_ESP === k}" data-sfe="${k}">${ESP_ICO[k] || ""}${k === "chien" ? "Chien" : "Chat"}</button>`).join("")}</div>
       <div class="sf-leg"><span class="dur">1–2 : trop dures</span><span class="ideal">2,5 : idéal</span><span class="mou">3–5 : trop molles</span></div>
       <ul class="sf-liste">${L.map(([v, t, d, f]) => { const [z, zl] = sfZone(v), im = sfImg(f);
