@@ -1340,7 +1340,10 @@ a.chip{text-decoration:none;display:inline-block}
 .sx-pop ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.4}
 .glo-mot{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline dotted;text-decoration-color:var(--sel);text-decoration-thickness:2px;text-underline-offset:3px;cursor:help}
 .glo-mot.vu{background:var(--sel-soft)}
-.dp-compte{margin:0 0 4px;font-size:13px;color:var(--ink2)}
+.dp-compte{margin:2px 0 8px;font-size:14.5px;font-weight:700;text-align:center;color:var(--ink)}
+
+.dp-sep{width:55%;margin:16px auto 4px;border:0;border-top:1.5px solid var(--line)}
+.dp-sep+.qz-lbl{margin-top:10px!important}
 </style>
 </head>
 <body>
@@ -2765,14 +2768,16 @@ function diplOuvrir(){
   const nd = Object.keys(DIPL).filter(k => DIPL[k]).length, ns = SUCCES.filter(x => SUC[x.id]).length;
   $("#qz-card").innerHTML = `<div class="qz-body"><div class="qz-fmt"><span>Diplômes et succès</span></div>
     <div class="pc-tete"><p class="pc-rp">« Diplôme, médaille, confettis… et la preuve officielle que tu ne confonds plus un ténia avec un ver de terre ! Un 9 sur 10 en série, et c'est ton prénom sur le parchemin ! »</p><img class="pc-img" src="${RES("images/parcours/p3.webp")}" alt=""></div>
-    <p class="dp-compte">${nd} / ${NIV_ORDRE.length * 2} diplômes · ${ns} / ${SUCCES.length} succès</p>
+    <p class="dp-compte">${nd} / ${NIV_ORDRE.length * 2} diplômes – ${ns} / ${SUCCES.length} succès</p>
     <div class="qz-lbl">Diplômes <small>· touche une médaille d'or pour voir le diplôme</small></div>
     <div class="dp-grille"><span></span>${NIV_ORDRE.map(k => `<span class="dp-col">${NIVEAUX[k].lbl}</span>`).join("")}
       ${[["id","Identification"],["labo","Gestes du labo"]].map(([cat, titre]) => `<span class="dp-lig">${titre}</span>${NIV_ORDRE.map(k => { const key = ck(k, cat), d = DIPL[key];
         return d ? `<button class="dp-med" data-dv="${key}" aria-label="Voir le diplôme ${titre} ${NIVEAUX[k].lbl}">${medSVG("o", 34)}<small>${d.score}/10</small></button>`
           : `<button class="dp-med off" type="button" data-dpx="${cat}|${k}" aria-label="Diplôme ${titre} ${NIVEAUX[k].lbl} : à débloquer">${medSVG("a", 34)}</button>`; }).join("")}`).join("")}</div>
     <label class="dp-prenom"><span>Prénom sur les diplômes</span><input id="dp-nom" class="search" placeholder="facultatif" maxlength="30" value="${esc(lsGet("copro-prenom") || "")}"></label>
+    <hr class="dp-sep">
     ${gradesHTML()}
+    <hr class="dp-sep">
     ${succesHTML()}
     <div class="qz-actions"><button class="chip" id="dp-ret">← Retour</button></div></div>`;
   const nom = $("#dp-nom"); nom.onchange = () => lsSet("copro-prenom", nom.value.trim().slice(0, 30));
@@ -3728,7 +3733,7 @@ function defiFin(){
   clearInterval(QZ.defiT); QZ.mode = null; QZ.cur = null;
   const D = QZ.defi, ancien = DEFI[ck()] || 0, rec = D.pts > ancien;
   if(rec){ DEFI[ck()] = D.pts; lsSet("copro-defi", DEFI); }
-  STATS.defiMax = Math.max(STATS.defiMax || 0, D.pts); statsSave(); defiChip(); succesAnnonce();
+  STATS.defiMax = Math.max(STATS.defiMax || 0, D.pts); if(D.ok >= 5 && D.ok === D.n) STATS.defiSansFaute = 1; statsSave(); defiChip(); succesAnnonce();
   $("#qz-card").innerHTML = `<div class="qz-body qz-bilan"><div class="qz-fmt"><span>Défi 60 s · ${NV().lbl}</span></div>
       ${REAC(12)}
       <div class="qz-big">${D.pts} pts</div>
@@ -3905,7 +3910,7 @@ const SUCCES = [
   {id:"cheflabo", cat:"Jeux", nom:"Chef de labo", desc:"20 cas cliniques sans faute", p:() => [Math.min(STATS.casParfaits || 0, 20), 20]},
   {id:"sprinteur", cat:"Jeux", nom:"Sprinteur", desc:"30 points au défi 60 s", p:() => [Math.min(STATS.defiMax || 0, 30), 30]},
   {id:"supersonique", cat:"Jeux", nom:"Supersonique", desc:"45 points au défi 60 s", p:() => [Math.min(STATS.defiMax || 0, 45), 45]},
-  {id:"eclair", cat:"Jeux", nom:"Éclair", desc:"60 points au défi 60 s", p:() => [Math.min(STATS.defiMax || 0, 60), 60]},
+  {id:"sangfroid", cat:"Jeux", nom:"Sang-froid", desc:"Un défi 60 s sans aucune erreur, avec au moins 5 bonnes réponses", p:() => [Math.min(STATS.defiSansFaute || 0, 1), 1]},
   {id:"duelliste", cat:"Jeux", nom:"Duelliste", desc:"Un duel remporté", p:() => [Math.min(STATS.duelGagnes || 0, 1), 1]},
   {id:"semaine", cat:"Jeux", nom:"Une semaine au labo", desc:"7 cas du jour réussis de suite", p:() => [Math.min(Math.max(JOUR.record || 0, JOUR.serie || 0), 7), 7]},
   {id:"demineur", cat:"Jeux", nom:"Démineur", desc:"5 pièges déjoués", p:() => [Math.min(STATS.pieges || 0, 5), 5]},
@@ -4003,7 +4008,7 @@ const SUCCES = [
   {id:"toctoc", cat:"Secrets", nom:"Toc toc", secret:"Il y a quelqu'un dans l'œuf ?", desc:"Toucher 10 fois le logo en forme d'œuf", p:() => [Math.min(STATS.toc || 0, 1), 1]},
   {id:"nez", cat:"Secrets", nom:"Nez bouché", secret:"On s'habitue à l'odeur", desc:"Ouvrir 10 fois l'échelle du score fécal", p:() => [Math.min(STATS.fecalN || 0, 10), 10]}
 ];
-const SX_CATS = [["Quiz","Quiz"],["Labo","Gestes du labo"],["Jeux","Jeux"],["Paillasse","Paillasse"],["Atlas","Atlas"],["Secrets","Secrets"]];
+const SX_CATS = [["Quiz","Quizzer"],["Labo","Au labo"],["Jeux","Modes"],["Paillasse","Paillasse"],["Atlas","Atlas"],["Secrets","Secrets"]];
 /* aides des nouveaux succès */
 const SX_HOTES = ["carnivore","ruminant","equide","porcin","nac","oiseau","reptile"];
 const sxA = k => Array.isArray(STATS[k]) ? STATS[k] : [];
@@ -6698,7 +6703,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 209"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 210"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
