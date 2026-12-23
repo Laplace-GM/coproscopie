@@ -1285,6 +1285,9 @@ a.chip{text-decoration:none;display:inline-block}
 .outils-nav .min-badge{position:absolute;top:3px;right:5px}
 .qz-nav .chip{display:inline-flex;align-items:center;gap:5px;padding:9px 4px;font-size:13.5px;white-space:nowrap;min-width:0}
 .qz-nav .chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.qz-nav .chip:not(:first-child){gap:2px;flex:1.18}
+.qz-nav .chip:first-child{flex:.78}
 </style>
 </head>
 <body>
@@ -6515,7 +6518,7 @@ function champDemarrer(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("#vue-accueil").hidden) champDemarrer(); });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 203"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 204"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
