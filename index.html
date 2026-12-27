@@ -1608,8 +1608,8 @@ html[data-txt="tg"] body{zoom:1.25}
 html[data-txt="g"] .fiche-som, html[data-txt="tg"] .fiche-som{flex-wrap:wrap}
 html[data-txt="g"] .fiche-som button, html[data-txt="tg"] .fiche-som button{flex:0 0 auto}
 
-/* écran large (tablette à l'horizontale, ordinateur) : critères à gauche, candidats à droite */
-@media (min-width:960px){
+/* écran large (tablette à l'horizontale, ordinateur, téléphone à l'horizontale) : critères à gauche, candidats à droite */
+@media (min-width:960px), (orientation:landscape) and (min-width:640px) and (max-height:500px){
   main:has(#vue-cle:not([hidden])){max-width:1240px}
   #vue-cle:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;grid-auto-flow:row dense}
   #vue-cle > *{grid-column:1}
@@ -1618,6 +1618,30 @@ html[data-txt="g"] .fiche-som button, html[data-txt="tg"] .fiche-som button{flex
   #col-res .cards{grid-template-columns:1fr 1fr}
   body:has(#vue-cle:not([hidden])) .tabbar{max-width:1240px}
   body:has(#vue-cle:not([hidden])) #cle-suiv{left:calc(50vw - min(100vw, 1240px) / 4)}
+}
+
+/* téléphone à l'horizontale : tout est resserré pour laisser de la hauteur aux deux colonnes */
+@media (orientation:landscape) and (min-width:640px) and (max-height:500px){
+  .top{padding:5px 12px 4px} .top #top-sub{display:none} .top .brand-mark{width:26px;height:26px}
+  .top button{transform:scale(.8)}
+  #vue-cle .countbar{top:52px;padding:4px 6px 4px 12px;margin-bottom:6px;grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:6px}
+  #vue-cle .countbar .count{grid-column:1;grid-row:1}
+  #vue-cle .countbar #cntlbl{display:none}
+  #vue-cle .countbar #cnt{font-size:20px}
+  #vue-cle .countbar .recap{grid-column:2;grid-row:1;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #vue-cle .countbar .recap::-webkit-scrollbar{display:none}
+  #vue-cle .countbar .recap > *{flex:none}
+  #vue-cle .countbar #see-res{grid-column:3;grid-row:1} #vue-cle .countbar #cle-undo{grid-column:4;grid-row:1} #vue-cle .countbar #reset{grid-column:5;grid-row:1}
+  #vue-cle .countbar .cb-btn{padding-top:4px;padding-bottom:4px}
+  .tabbar{padding:2px 4px calc(2px + env(safe-area-inset-bottom))}
+  .tabbar button{flex-direction:row;gap:6px;padding:3px 0;justify-content:center}
+  .tabbar button .ti{transform:scale(.85)}
+  #vue-cle .cle-tete, #vue-cle .tagline{display:none}
+  #col-res #res-h{display:none}
+  #col-res #vue-sw{margin:0 0 6px!important}
+  #col-res #vue-sw .chip{padding-top:3px;padding-bottom:3px}
+  #col-res .cards{grid-template-columns:1fr!important;gap:6px}
+  #col-res .cards > li{min-height:0}
 }
 </style>
 </head>
@@ -7789,7 +7813,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && !$(
 window.addEventListener("pageshow", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 window.addEventListener("resize", () => { if(!$("#vue-accueil").hidden){ CHAMP.w = 0; champDemarrer(); } });
 
-try{ const v = $("#ac-ver"); if(v) v.textContent = "version 294"; }catch(_){}
+try{ const v = $("#ac-ver"); if(v) v.textContent = "version 295"; }catch(_){}
 accueilBrancher();
 if(!location.hash.startsWith("#f-")) showTab("accueil"); else { $("#vue-cle").hidden = false; }
 
